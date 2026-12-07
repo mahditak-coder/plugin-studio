@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="__CSRF_TOKEN__">
+  <meta name="color-scheme" content="dark">
+  <title>Plugin Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Plugin Studio</h1>
+  <div id="badges" class="badges"></div>
+</header>
+
+<nav id="tabs" class="tabs" aria-label="تبها">
+  <button data-tab="projects" class="active">پروژهها</button>
+  <button data-tab="chat">گفتوگو</button>
+  <button data-tab="files">فایلها</button>
+  <button data-tab="preview">پیشنمایش</button>
+  <button data-tab="tests">تست</button>
+  <button data-tab="output">خروجی و GitHub</button>
+  <button data-tab="settings">تنظیمات و وضعیت</button>
+</nav>
+
+<main>
+  <section id="tab-projects" class="panel active">
+    <h2>پروژهها</h2>
+    <p class="hint">نسخهٔ حاضر فقط افزونهٔ سادهٔ وردپرس را پشتیبانی میکند. ووکامرس و افزونهٔ مرورگر بعداً اضافه میشوند.</p>
+    <form id="create-form" class="card">
+      <label>نام فارسی پروژه <input id="project-name" name="name" required maxlength="120" placeholder="مثلاً سلام استودیو"></label>
+      <label>slug انگلیسی <input id="project-slug" name="slug" required pattern="[a-z][a-z0-9-]{1,48}[a-z0-9]" placeholder="مثلاً my-first-plugin" dir="ltr"></label>
+      <button type="submit" id="create-btn">ساخت پروژه</button>
+      <p class="why">slug فقط حروف کوچک انگلیسی، عدد و خط تیره؛ حداقل ۳ و حداکثر ۵۰ نویسه.</p>
+    </form>
+    <div id="project-list" class="list"></div>
+  </section>
+
+  <section id="tab-chat" class="panel">
+    <h2>گفتوگو با OpenCode</h2>
+    <p id="chat-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <form id="chat-form" class="card sticky">
+      <textarea id="chat-input" rows="3" placeholder="درخواست خود را به فارسی بنویسید…" disabled></textarea>
+      <div class="row">
+        <button type="submit" id="chat-send" disabled>ارسال</button>
+        <button type="button" id="chat-stop" class="danger" disabled>توقف</button>
+      </div>
+      <p class="why" id="chat-status">وضعیت: نامشخص</p>
+    </form>
+  </section>
+
+  <section id="tab-files" class="panel">
+    <h2>فایلهای پروژه</h2>
+    <p id="files-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
+    <div class="columns">
+      <div id="file-tree" class="list"></div>
+      <div class="code-wrap">
+        <div class="code-head"><span id="file-path" dir="ltr">—</span></div>
+        <pre id="file-code" dir="ltr"><code></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-preview" class="panel">
+    <h2>پیشنمایش WordPress Playground</h2>
+    <p class="hint">بارگیری اولیه به اینترنت نیاز دارد. Playground جایگزین تست روی هاست واقعی نیست.</p>
+    <p id="preview-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
+    <div class="row">
+      <button id="preview-update" disabled>بهروزرسانی پیشنمایش</button>
+      <button id="preview-reset" disabled>بازنشانی محیط آزمایشی</button>
+      <button id="preview-newtab" class="ghost" disabled>بازکردن در تب جدا</button>
+    </div>
+    <div id="preview-status" class="status"></div>
+    <div id="preview-host" class="iframe-host"></div>
+  </section>
+
+  <section id="tab-tests" class="panel">
+    <h2>تستها</h2>
+    <p id="tests-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
+    <div class="row">
+      <button id="tests-run" disabled>تست</button>
+      <button id="tests-fix" disabled>ارسال خطاها برای اصلاح</button>
+    </div>
+    <p class="why">حلقهٔ اصلاح خودکار حداکثر ۳ تلاش دارد و بیش از آن متوقف میشود.</p>
+    <div id="test-report" class="report"></div>
+  </section>
+
+  <section id="tab-output" class="panel">
+    <h2>خروجی و GitHub</h2>
+    <p id="output-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
+    <button id="zip-btn" disabled>ساخت و دانلود ZIP</button>
+    <div id="zip-info" class="status"></div>
+    <hr>
+    <button id="gh-prepare" disabled>بررسی GitHub و فهرست فایلها</button>
+    <div id="gh-info" class="status"></div>
+    <button id="gh-push" class="danger" disabled>ارسال به GitHub (پس از تأیید)</button>
+    <p class="why">پیشفرض مخزن private است. فقط پوشهٔ همان افزونه ارسال میشود؛ force push وجود ندارد.</p>
+  </section>
+
+  <section id="tab-settings" class="panel">
+    <h2>تنظیمات و وضعیت سرویسها</h2>
+    <div id="service-status" class="status"></div>
+    <h3>اتصال و مدل</h3>
+    <div id="engine-status" class="status"></div>
+    <h3>نکات امنیتی</h3>
+    <p class="hint">استودیو فقط روی 127.0.0.1 گوش میدهد. جدابودن پوشهٔ sandbox امنیتی نیست؛ کد تولیدشده را باید مانند یک برنامهٔ ناشناس بیاعتماد در نظر گرفت.</p>
+    <p class="hint">برای جلوگیری از قطع شدن توسط اندروید هنگام کار طولانی: <code>termux-wake-lock</code> بزنید و Phantom Process Killer را در تنظیمات توسعهدهنده اندروید غیرفعال کنید.</p>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

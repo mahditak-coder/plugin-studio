@@ -1,0 +1,171 @@
+# Plugin Studio
+
+استودیوی محلی و موبایلمحور ساخت افزونهٔ وردپرس داخل Termux. کاربر در مرورگر گوشی آدرس `http://127.0.0.1:3000` را باز میکند، به فارسی درخواست میدهد و فایل واقعی، پیشنمایش، تست و ZIP میگیرد.
+
+> **هشدار امنیتی:** جدابودن پوشهٔ `sandbox` یک مرز امنیتی نیست. کدی که OpenCode مینویسد را باید دقیقاً مانند یک برنامهٔ ناشناس و بیاعتماد در نظر بگیرید. استودیو فقط روی لوپبک گوش میدهد، اما کد تولیدشده با همان کاربر Termux اجرا میشود.
+
+## پیشنیازها
+
+بررسیشده در محیط ساخت:
+
+| ابزار | نسخهٔ مشاهدهشده |
+|---|---|
+| Termux | 0.118.3 (بومی، نه proot) |
+| معماری | `aarch64`، هستهٔ Android |
+| node | v26.14.0 |
+| npm | 12.2.3 |
+| git | 2.56.1 |
+| gh | 2.106.1 |
+| php | 8.5.13 |
+| zip | 3.0 |
+| opencode | v2.4.5 |
+
+اگر PHP موجود نباشد، تست `php -l` وضعیت **BLOCKED** میگیرد (هرگز PASS نمیشود). نصب: `pkg update && pkg install php`.
+
+## نصب و اجرا
+
+```bash
+cd ~/plugin-studio
+npm install          # فقط وابستگی محلی express، نصب بستهٔ سیستمی لازم نیست
+cp .env.example .env # اختیاری
+npm start
+```
+
+سپس در مرورگر گوشی: **http://127.0.0.1:3000**
+
+سرور فقط به `127.0.0.1` گوش میدهد (هرگز `0.0.0.0`). اگر پورت 3000 اشغال بود:
+
+```bash
+PORT=3001 npm start
+# آدرس: http://127.0.0.1:3001
+# .env و ALLOWED_ORIGINS را هم متناسب با پورت جدید بگذارید
+```
+
+توقف: `Ctrl+C`. اجرای مجدد: `npm start` — پروژهها باقی میمانند چون روی دیسک ذخیره شدهاند.
+
+### termux-wake-lock و Phantom Process Killer
+
+اندروید ممکن است فرایند Termux را هنگام تولید طولانی متوقف کند. قبل از کار طولانی:
+
+```bash
+termux-wake-lock
+```
+
+همچنین در **Developer options → Phantom process killer** اندروید ۱۲+ گزینهٔ مربوطه را غیرفعال کنید (یا Termux را در لیست استثناءها بگذارید). پس از اتمام: `termux-wake-unlock`.
+
+## اتصال واقعی به OpenCode
+
+روش رسمی از `--help` نسخهٔ 2.4.5 استخراج شد (حدس زده نشده):
+
+- `opencode run [flags] [<message...>]` با `--session`, `--model`, `--format json`
+- `opencode serve` برای API v2 و `opencode api` برای درخواست به سرویس درحالاجرا
+- `opencode --server <url>` و `--standalone` برای اتصال/جداسازی سرویس
+
+استودیو از **روش CLI** استفاده میکند: `child_process.spawn('opencode', [...], { shell: false })`. متن کاربر بهعنوان یک آرگومان جدا ارسال میشود و هرگز وارد رشتهٔ فرمان شل نمیشود. `cwd` برابر پوشهٔ همان پروژه است و شناسهٔ نشست (`ses_...`) در `project.json` ذخیره میشود تا «ادامهٔ گفتوگو» همان افزونه را اصلاح کند. همزمان فقط یک عملیات تولید مجاز است (در غیر این صورت خطای واقعی نشان داده میشود). دکمهٔ توقف، timeout قابلتنظیم و نمایش وضعیت اتصال و مدل فعال وجود دارد.
+
+**نکتهٔ مهم دربارهٔ وضعیت فعلی محیط:** هنگام ساخت پروژه، یک درخواست کوچک واقعی اجرا شد و موتور دقیقاً پیام زیر را داد:
+
+```
+Free usage limit reached. Connect a provider or subscribe to OpenCode Go
+status 429 · retryAfterMs ≈ 37523000
+```
+
+یعنی CLI قابلدسترس و نشست ساخته شد، اما سهمیهٔ مدلهای رایگان تمام شده است (حدود ۱۰ ساعت). استودیو هیچ پاسخ ساختگی تولید نمیکند؛ دقیقاً همین خطا در چت و وضعیت سرویسها نمایش داده میشود. پس از اتصال یک ارائهدهنده یا بازگشت سهمیه، چت بدون تغییر کد کار میکند.
+
+### تنظیم کلید API بدون افشا
+
+کلیدها را در کد، UI یا `.env` پروژه نگذارید. از روش رسمی OpenCode استفاده کنید:
+
+```bash
+opencode auth login
+```
+
+یا متغیر محیطی مربوط به ارائهدهنده را در محیط Termux تنظیم کنید (مثلاً `ANTHROPIC_API_KEY=...` در `.env` home، نه در پوشهٔ پروژه). فایل `.env` استودیو در `.gitignore` است و فقط تنظیمات غیرحساسی مانند پورت و مدل را شامل میشود. `.env.example` الگوی کامل است.
+
+## ساخت اولین افزونه
+
+1. تب **پروژهها**، نام فارسی بدهید و slug انگلیسی امن (مثلاً `my-first-plugin`).
+2. قالب `templates/wordpress-basic` کپی میشود و توکنها با slug جایگزین میشوند.
+3. تب **گفتوگو** بنویسید:
+   `یک افزونهٔ وردپرس بساز که با شورتکد [plugin_studio_hello] متن سلام از استودیوی من را نمایش بدهد.`
+4. تب **فایلها**، **پیشنمایش**، **تست** و سپس **خروجی و GitHub**.
+
+قالب شامل Plugin Header معتبر، جلوگیری از اجرای مستقیم (`ABSPATH`)، پیشوند و کلاس یکتا، `uninstall.php`، `readme.txt` استاندارد و پوشهٔ `includes/` است. در جاهای لازم `sanitize_text_field`، `esc_html`، `wp_verify_nonce` و `current_user_can('manage_options')` بهکار رفته است. slug و مسیرها اعتبارسنجی میشوند و خروجی از پوشهٔ پروژه بیرون نمیرود.
+
+## پیشنمایش WordPress Playground
+
+از **کلاینت رسمی** `startPlaygroundWeb` آدرس `https://playground.wordpress.net/client/index.js` استفاده میشود (نه صرفاً iframe عمومی). جریان:
+
+1. از سورس فعلی، ZIP موقت ساخته میشود.
+2. Blueprint با مرحلهٔ `installPlugin` و منبع `literal` (محتوای ZIP) همراه با `options.activate: true` اجرا میشود.
+3. مرحلهٔ `runPHP` یک صفحهٔ نمونه با شورتکد موجود در سورس میسازد و آن را صفحهٔ اصلی میکند.
+4. پیامهای `postMessage` فقط زمانی پذیرفته میشوند که `event.origin === https://playground.wordpress.net` و `event.source === iframe.contentWindow` باشد؛ هیچ دسترسیمستقیمی به DOM iframe cross-origin فرض نمیشود.
+5. دکمههای **بهروزرسانی پیشنمایش** و **بازنشانی محیط آزمایشی** و گزینهٔ **بازکردن در تب جدا** (برای مواردی که مرورگر اندروید iframe را مسدود میکند) وجود دارد.
+
+**محدودیتها:** بارگیری اولیه به اینترنت نیاز دارد. Playground جایگزین تست روی هاست واقعی نیست؛ فقط یک محیط آزمایشی موقتی در مرورگر است.
+
+## تستها
+
+دکمهٔ تست وضعیت صریح میدهد:
+
+| بررسی | وضعیتها |
+|---|---|
+| Plugin Header | PASS / FAIL |
+| ساختار پایه | PASS / FAIL |
+| `php -l` | PASS / FAIL / **BLOCKED** (با راهنمای `pkg install php`) |
+| ساخت ZIP و محتویات | PASS / FAIL |
+| نصب و فعالسازی در Playground | PASS / FAIL / **NOT_RUN** |
+
+گزارش شامل نام فایل، شمارهٔ خط و متن خطای واقعی است. دکمهٔ **ارسال خطاها برای اصلاح** گزارش را قبل از ارسال نشان میدهد و به همان نشست OpenCode میفرستد. حداکثر **۳ تلاش**؛ بعد از آن متوقف میشود.
+
+## خروجی و GitHub
+
+- ZIP بدون GitHub کار میکند و شامل پوشهٔ ریشهٔ `slug/` است.
+- `node_modules`، `.env`، `chat.json`، `tests.json`، `project.json` و لاگها در ZIP نیستند.
+- GitHub اختیاری: ابتدا `gh auth status` چک میشود، نام مخزن و نوع آن (پیشفرض `private`) و فهرست فایلها نمایش داده میشود و فقط پس از تأیید فرمان زیر اجرا میشود:
+
+```bash
+gh repo create <slug> --private --source=. --push
+```
+
+فقط پوشهٔ همان افزونه ارسال میشود، نه استودیو. force push وجود ندارد.
+
+## محل ذخیره و پشتیبانگیری
+
+```
+workspace/projects/<slug>/plugin.php
+workspace/projects/<slug>/includes/
+workspace/projects/<slug>/uninstall.php
+workspace/projects/<slug>/readme.txt
+workspace/projects/<slug>/project.json   # متادیتا و sessionId
+workspace/projects/<slug>/chat.json      # تاریخچه
+workspace/projects/<slug>/tests.json     # آخرین گزارش
+```
+
+نوشتن JSON بهصورت اتمیک (temp + rename) است. برای پشتیبانگیری:
+
+```bash
+tar -czf ~/plugin-studio-backup.tgz -C ~/plugin-studio workspace/projects
+```
+
+هیچ دیتابیس وجود ندارد. بستن و بازکردن استودیو تمام وضعیت را حفظ میکند.
+
+## امنیت
+
+- فقط `127.0.0.1`؛ CORS `*` ممنوع، Host و Origin محدود به لوپبک.
+- محافظت CSRF با کوکی `HttpOnly; SameSite=Strict` و هدر `X-CSRF-Token`.
+- کلیدها فقط در `process.env`؛ `.env` در `.gitignore`.
+- path traversal، مسیر مطلق و symlink مسدوداند.
+- هیچ فرمان shell دلخواری از UI پذیرفته نمیشود؛ تمام spawnها آرایهای و `shell:false`اند.
+- خروجیهای لاگ و Markdown بهصورت متن escapeشده رندر میشوند.
+
+## عیبیابی
+
+```bash
+npm run check          # بررسی سینتکس ماژولها
+npm run smoke          # آزمون دود واقعی (سرور باید درحال اجرا باشد)
+opencode --version
+opencode models
+```
+
+اگر چت خطای `Free usage limit reached` داد، همانطور که در بالا توضیح داده شد، مشکل از اتصال استودیو نیست بلکه سهمیهٔ ارائهدهنده است.
