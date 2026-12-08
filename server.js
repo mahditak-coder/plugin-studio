@@ -81,6 +81,8 @@ const server = app.listen(config.port, config.hostname, () => {
   console.log(`Plugin Studio: ${config.url}`);
   console.log('فقط لوپبک. مرورگر گوشی را به این آدرس ببرید.');
 });
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
 server.on('error', (e) => {
   if (e.code === 'EADDRINUSE') {
     const alt = config.port + 1;

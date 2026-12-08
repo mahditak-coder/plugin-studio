@@ -18,13 +18,18 @@ async function call(p, method = 'GET', body) {
   const headers = {};
   if (cookie) headers.Cookie = cookie;
   if (method !== 'GET') { headers['X-CSRF-Token'] = token; headers['Content-Type'] = 'application/json'; }
-  const r = await fetch(BASE + p, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  let r;
+  try { r = await fetch(BASE + p, { method, headers, body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) {
+    if (e.cause?.code === 'UND_ERR_SOCKET') { await new Promise((r) => setTimeout(r, 120)); r = await fetch(BASE + p, { method, headers, body: body ? JSON.stringify(body) : undefined }); }
+    else throw new Error(`fetch failed ${p}: ${e.cause?.code || e.cause?.message || e.message} | server: ${(globalThis.__serverErr?.() || '').slice(-400)}`);
+  }
   const text = await r.text(); let data; try { data = JSON.parse(text); } catch { data = text; }
   return { status: r.status, data, headers: r.headers };
 }
 async function startServer() {
   const proc = spawn(process.execPath, ['server.js'], { cwd: process.cwd(), env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'pipe'] });
-  let err = ''; proc.stderr.on('data', (d) => { err += d; });
+  let err = ''; proc.stderr.on('data', (d) => { err += d; }); proc.on('exit', (c) => { err += `\n[server exited ${c}]`; }); globalThis.__serverErr = () => err;
   for (let i = 0; i < 60; i++) {
     if (proc.exitCode !== null) throw new Error(`سرور زود خارج شد: ${err.slice(0, 300)}`);
     try { const r = await fetch(BASE + '/'); if (r.ok) { cookie = (r.headers.get('set-cookie') || '').split(';')[0]; token = (await r.text()).match(/name="csrf-token" content="([^"]+)"/)?.[1] || ''; return { proc, err: () => err }; } } catch {}
@@ -55,6 +60,8 @@ function scanBadChars() {
 }
 
 async function main() {
+  const storeMod = await import('../lib/store.js');
+  for (const p of storeMod.listProjects()) if (/^(brw-|dev-|ai-|fam-|legacy-|tool-)/.test(p.slug)) { try { storeMod.removeProject(p.slug); } catch {} }
   const badChars = scanBadChars();
   ok('بدون کاراکتر هانگول/چینی/ژاپنی/سیریلیک/ارمنی در فایل‌ها', badChars.length === 0, badChars.slice(0, 8).join(', '));
   const sm = await import('../lib/core/state-machine.js');
@@ -274,7 +281,7 @@ async function main() {
       ok(`خانوادهٔ ${typeId} فعال است`, type?.enabled === true && type.adapter && type.subtypes.length > 0, `${type?.subtypes?.length} subtype`);
       for (const [idea, expected] of cases) {
         const s = await call('/api/project-types/suggest?idea=' + encodeURIComponent(idea));
-        ok(`پیشنهاد ${typeId} برای «${idea.slice(0, 22)}…»`, s.data.subtypeId === expected, `${s.data.subtypeId} (انتظار: ${expected})`);
+        ok(`پیشنهاد ${typeId} برای «${idea.slice(0, 22)}…»`, [].concat(expected).includes(s.data.subtypeId), `${s.data.subtypeId} (انتظار: ${[].concat(expected).join(' یا ')})`);
       }
       const AdapterClass = (await import(typeId === 'vscode-extension' ? '../lib/adapters/vscode-extension/adapter.js' : typeId === 'obsidian-plugin' ? '../lib/adapters/obsidian-plugin/adapter.js' : '../lib/adapters/figma-plugin/adapter.js')).default;
       const devAdapter = new AdapterClass();
@@ -285,12 +292,13 @@ async function main() {
         const t = await devAdapter.test({ slug: dslug, subtype: st.id });
         ok(`تست ${st.id}`, t.ok === true, t.message);
         const meta = await call(`/api/zip/${dslug}?meta=1`);
-        const blockedWidget = st.id === 'figma-widget-basic';
+        const widgetBuilt = st.id === 'figma-widget-basic' && fs.existsSync(path.join(process.cwd(), 'workspace', 'projects', dslug, 'code.js'));
+        const blockedWidget = st.id === 'figma-widget-basic' && !widgetBuilt;
         ok(`بسته‌بندی ${st.id}`, blockedWidget ? meta.status === 400 : (meta.status === 200 && (meta.data.artifacts || []).length > 0),
           blockedWidget ? 'BLOCKED مورد انتظار (Widget نیازمند build)' : (meta.data.artifacts || []).map((a) => a.fileName).join(', '));
         if (!blockedWidget && meta.status === 200) {
           for (const art of meta.data.artifacts) {
-            const r = await fetch(`${BASE}/api/zip/${dslug}`, { headers: { Cookie: cookie } });
+            const r = await fetch(`${BASE}/api/zip/${dslug}?artifact=${encodeURIComponent(art.fileName)}`, { headers: { Cookie: cookie } });
             const buf = Buffer.from(await r.arrayBuffer());
             const hash = crypto.createHash('sha256').update(buf).digest('hex');
             ok(`دانلود ${st.id} ${art.fileName}`, r.ok && buf.subarray(0, 2).toString() === 'PK' && hash === art.sha256, `${buf.length} بایت`);
@@ -298,6 +306,63 @@ async function main() {
         }
         await call(`/api/projects/${dslug}`, 'DELETE', { confirm: true });
       }
+    }
+
+    // ── فاز ۶: لایهٔ AI مشترک ──
+    const aiP = await call('/api/ai/providers');
+    ok('providerهای AI', aiP.status === 200 && aiP.data.providers.length === 6, (aiP.data.providers || []).map((p) => p.id).join(', '));
+    const aiR = await call('/api/ai/recipes');
+    ok('recipeهای AI', aiR.status === 200 && aiR.data.recipes.length === 10, `${aiR.data.recipes?.length} recipe`);
+    const aiCases = [
+      ['یک ابزار مدیریت سفارش ووکامرس بساز که سفارش‌های مشکوک را با هوش مصنوعی علامت بزند.', 'woocommerce-order-tool', 'ai-classify'],
+      ['افزونه‌ای برای وردپرس بساز که برای هر نوشته توضیح متا و عنوان سئو پیشنهاد بدهد.', ['wordpress-settings-plugin', 'wordpress-basic'], 'ai-generate'],
+      ['افزونهٔ مرورگر بساز که صفحهٔ باز را به فارسی ترجمه و خلاصه کند.', 'browser-content-script', 'ai-translate'],
+      ['یک سایدبار VS Code بساز که TODOهای پروژه را فهرست کند و برای هر کدام راه‌حل پیشنهاد بدهد.', 'vscode-sidebar', 'ai-generate'],
+      ['یک افزونه Obsidian بساز که بتوانم از کل vault سؤال بپرسم.', 'obsidian-knowledge-tool', 'ai-knowledge-base'],
+      ['یک افزونه Figma بساز که از اسکرین‌شات، لایه‌های متنی را استخراج و نام‌گذاری کند.', 'figma-layer-manager', 'ai-vision'],
+      ['یک یوزراسکریپت بساز که روی هر فرم، متن انتخاب‌شده را بازنویسی کند.', 'userscript-basic', 'ai-rewrite'],
+    ];
+    for (const [idea, expectedSub, expectedRecipe] of aiCases) {
+      const s = await call('/api/project-types/suggest?idea=' + encodeURIComponent(idea));
+      const a = await call('/api/ai/suggest?idea=' + encodeURIComponent(idea));
+      const gotRecipes = (a.data.recipes || []).map((r) => r.id);
+      ok(`تشخیص AI «${idea.slice(0, 22)}…»`, [].concat(expectedSub).includes(s.data.subtypeId) && gotRecipes.includes(expectedRecipe), `${s.data.subtypeId} + ${gotRecipes.join(',')} (انتظار: ${[].concat(expectedSub).join(' یا ')} + ${expectedRecipe})`);
+    }
+
+    const aiPlatforms = [
+      ['wordpress-basic', 'wordpress-basic', ['ai-summarize'], null],
+      ['browser-extension', 'browser-content-script', ['ai-translate', 'ai-summarize'], ['chrome', 'firefox']],
+      ['browser-extension', 'userscript-basic', ['ai-rewrite'], null],
+      ['vscode-extension', 'vscode-command', ['ai-chat'], null],
+      ['obsidian-plugin', 'obsidian-command', ['ai-summarize'], null],
+      ['figma-plugin', 'figma-layer-manager', ['ai-actions'], null],
+    ];
+    const aiAdapters = {
+      'wordpress-basic': wpAdapter,
+      'browser-extension': brAdapter,
+      'vscode-extension': new (await import('../lib/adapters/vscode-extension/adapter.js')).default(),
+      'obsidian-plugin': new (await import('../lib/adapters/obsidian-plugin/adapter.js')).default(),
+      'figma-plugin': new (await import('../lib/adapters/figma-plugin/adapter.js')).default(),
+    };
+    for (const [target, sub, recipes, browsers] of aiPlatforms) {
+      const aslug = `ai-${sub}`.slice(0, 50);
+      const c = await call('/api/projects/create', 'POST', { slug: aslug, name: `AI ${sub}`, target, subtype: sub, capabilities: recipes, aiProvider: 'openai-compatible', ...(browsers ? { browsers } : {}) });
+      ok(`scaffold AI ${sub}`, c.status === 200, c.data.error || `${(c.data.files || []).length} فایل`);
+      if (c.status !== 200) continue;
+      const p = await call(`/api/projects/${aslug}/plan`, 'POST', { idea: 'آزمون لایهٔ AI', typeId: target, subtype: sub, capabilities: recipes, aiProvider: 'openai-compatible', ...(browsers ? { browsers } : {}) });
+      ok(`Build Plan AI ${sub}`, p.status === 200 && p.data.artifacts?.[0]?.ai?.recipes?.length === recipes.length, p.data.artifacts?.[0]?.ai?.keyStorage || p.data.message);
+      const t = await aiAdapters[target].test({ slug: aslug, subtype: sub, browsers });
+      ok(`اعتبارسنجی AI ${sub}`, t.ok === true, t.message);
+      const meta = await call(`/api/zip/${aslug}?meta=1`);
+      ok(`بسته‌بندی AI ${sub}`, meta.status === 200 && (meta.data.artifacts || []).length > 0, (meta.data.artifacts || []).map((a) => a.fileName).join(', '));
+      await call('/api/ai/preview-key', 'POST', { providerId: 'openai-compatible', key: 'sk-test-SECRET-1234567890' });
+      const r = await fetch(`${BASE}/api/zip/${aslug}`, { headers: { Cookie: cookie } });
+      const buf = Buffer.from(await r.arrayBuffer());
+      ok(`کلید آزمایشی در خروجی ${sub} نیست`, r.ok && !buf.includes(Buffer.from('sk-test-SECRET')));
+      await call('/api/ai/preview-key', 'DELETE');
+      const blocked = await call('/api/ai/preview', 'POST', { prompt: 'test' });
+      ok(`پیش‌نمایش AI بدون کلید BLOCKED ${sub}`, blocked.data.status === 'BLOCKED', blocked.data.message);
+      await call(`/api/projects/${aslug}`, 'DELETE', { confirm: true });
     }
 
     // ZIP و SHA برای یک subtype ووکامرس

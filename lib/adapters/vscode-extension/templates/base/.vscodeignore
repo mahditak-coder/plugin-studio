@@ -4,3 +4,13 @@ node_modules/**
 *.ts
 tsconfig.json
 package-lock.json
+
+# فایل‌های داخلی استودیو
+studio.project.json
+project.json
+chat.json
+tests.json
+jobs.json
+activity.json
+build-plan.json
+manifests/**

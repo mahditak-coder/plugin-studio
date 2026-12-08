@@ -26,12 +26,19 @@ export function render() {
   const list = $('test-list');
   if (!r?.checks?.length) {
     list.innerHTML = `<div class="card" style="grid-column:1/-1"><p class="hint">برای دیدن نتایج، «اجرای همهٔ تستها» را بزنید. وضعیتها از سرور واقعی میآیند.</p></div>`;
-  } else list.innerHTML = r.checks.map((c, i) => `
+  } else {
+    const rows = r.checks.map((c, i) => ({ c, i }));
+    const row = ({ c, i }) => `
     <details class="test-row" style="display:block"><summary style="display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer">
       <span><b>${esc(c.title)}</b><span class="hint" style="display:block">${esc(DESC[c.id] || '')} · ${c.ms != null ? `${c.ms} ms` : '—'}</span></span>${statusBadge(c.status)}
     </summary>
     ${c.file ? `<div class="kv"><span class="k">فایل</span><span class="v">${esc(c.file)}${c.line ? `:${esc(c.line)}` : ''}</span></div>` : ''}
-    <div class="test-detail" data-detail="${i}"></div></details>`).join('');
+    <div class="test-detail" data-detail="${i}"></div></details>`;
+    const platform = rows.filter(({ c }) => !String(c.id).startsWith('ai-'));
+    const aiRows = rows.filter(({ c }) => String(c.id).startsWith('ai-'));
+    list.innerHTML = platform.map(row).join('') +
+      (aiRows.length ? `<h3 class="card-title" style="margin:8px 0;grid-column:1/-1">تست‌های هوش مصنوعی</h3>` + aiRows.map(row).join('') : '');
+  }
   list.querySelectorAll('[data-detail]').forEach((el) => { el.textContent = r.checks[+el.dataset.detail].detail || 'جزئیاتی ثبت نشد.'; });
   const attempts = S.project?.fixAttempts || 0;
   $('tests-run').disabled = !S.project || S.busy;

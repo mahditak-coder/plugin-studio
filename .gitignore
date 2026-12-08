@@ -10,3 +10,6 @@ workspace/projects/
 # لاگ و فایل‌های موقت
 *.log
 workspace/tmp/
+
+# کلید آزمایشی پیش‌نمایش AI (فقط محلی)
+workspace/ai-preview.json

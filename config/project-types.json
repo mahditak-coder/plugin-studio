@@ -53,7 +53,17 @@
         "gutenberg-block",
         "reports",
         "security-nonce",
-        "uninstall-cleanup"
+        "uninstall-cleanup",
+        "ai-summarize",
+        "ai-translate",
+        "ai-rewrite",
+        "ai-generate",
+        "ai-chat",
+        "ai-classify",
+        "ai-extract",
+        "ai-vision",
+        "ai-knowledge-base",
+        "ai-actions"
       ],
       "languages": [
         "fa",
@@ -118,7 +128,17 @@
         "admin-menu",
         "ajax",
         "security-nonce",
-        "uninstall-cleanup"
+        "uninstall-cleanup",
+        "ai-summarize",
+        "ai-translate",
+        "ai-rewrite",
+        "ai-generate",
+        "ai-chat",
+        "ai-classify",
+        "ai-extract",
+        "ai-vision",
+        "ai-knowledge-base",
+        "ai-actions"
       ],
       "languages": [
         "fa",
@@ -206,7 +226,17 @@
         "i18n-locales",
         "offscreen-document",
         "userscript-metadata",
-        "ai-api"
+        "ai-api",
+        "ai-summarize",
+        "ai-translate",
+        "ai-rewrite",
+        "ai-generate",
+        "ai-chat",
+        "ai-classify",
+        "ai-extract",
+        "ai-vision",
+        "ai-knowledge-base",
+        "ai-actions"
       ],
       "languages": [
         "fa",
@@ -284,7 +314,17 @@
         "file-system-access",
         "secret-storage",
         "ai-api",
-        "external-api"
+        "external-api",
+        "ai-summarize",
+        "ai-translate",
+        "ai-rewrite",
+        "ai-generate",
+        "ai-chat",
+        "ai-classify",
+        "ai-extract",
+        "ai-vision",
+        "ai-knowledge-base",
+        "ai-actions"
       ],
       "languages": [
         "fa",
@@ -353,7 +393,17 @@
         "daily-notes",
         "markdown-processing",
         "ribbon-icon",
-        "ai-api"
+        "ai-api",
+        "ai-summarize",
+        "ai-translate",
+        "ai-rewrite",
+        "ai-generate",
+        "ai-chat",
+        "ai-classify",
+        "ai-extract",
+        "ai-vision",
+        "ai-knowledge-base",
+        "ai-actions"
       ],
       "languages": [
         "fa",
@@ -422,7 +472,17 @@
         "client-storage",
         "network-access",
         "figma-widget",
-        "ai-api"
+        "ai-api",
+        "ai-summarize",
+        "ai-translate",
+        "ai-rewrite",
+        "ai-generate",
+        "ai-chat",
+        "ai-classify",
+        "ai-extract",
+        "ai-vision",
+        "ai-knowledge-base",
+        "ai-actions"
       ],
       "languages": [
         "fa",

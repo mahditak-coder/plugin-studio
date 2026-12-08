@@ -1,5 +1,5 @@
 // صفحات تنظیمات، وضعیت سرویسها و درباره: فقط اطلاعات واقعی.
-import { S, $, esc, icon } from './core.js';
+import { S, $, esc, icon, api } from './core.js';
 import { statusBadge } from './ui.js';
 
 function kv(k, v) { return `<div class="kv"><span class="k">${esc(k)}</span><span class="v">${esc(v ?? '—')}</span></div>`; }
@@ -15,8 +15,38 @@ export function renderSettings() {
     ${kv('آخرین بررسی', S.health?.checkedAt)}
     <p class="hint">برای تغییر مدل، متغیر OPENCODE_MODEL را در .env تنظیم کنید و استودیو را مجدداً اجرا کنید.</p>
     <div class="divider"></div>
-    <p class="hint">بستن و بازکردن استودیو وضعیت پروژهها را حفظ میکند؛ فایلها در workspace/projects ذخیره میشوند.</p>
+    <div class="card-head"><h3 class="card-title">کلید آزمایشی پیش‌نمایش AI</h3><span class="badge ${S.aiPreview?.configured ? 'badge-success' : ''}">${S.aiPreview?.configured ? 'تنظیم شده ' + esc(S.aiPreview.masked) : 'تنظیم نشده'}</span></div>
+    <p class="hint">این کلید فقط برای پیش‌نمایش در خود استودیو است و در فضای محلی (workspace/ai-preview.json) ذخیره می‌شود؛ هرگز داخل پروژه، scaffold یا ZIP نمی‌رود.</p>
+    <label class="field"><span>Provider</span><select id="ai-prev-provider" class="select">${(S.aiProviders || []).map((p) => `<option value="${esc(p.id)}" ${S.aiPreview?.providerId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <label class="field"><span>کلید (ماسک می‌شود)</span><input id="ai-prev-key" type="password" class="input mono" autocomplete="off" placeholder="sk-..."></label>
+    <div class="row"><button class="btn btn-sm" id="ai-prev-save">ذخیره</button><button class="btn btn-sm" id="ai-prev-test">تست واقعی</button><button class="btn btn-sm btn-danger" id="ai-prev-del">حذف کلید</button></div>
+    <div class="log-box" id="ai-prev-out" style="margin-top:8px;min-height:2em">بدون کلید، پیش‌نمایش AI وضعیت BLOCKED می‌گیرد و پاسخ ساختگی نمی‌دهد.</div>
   </div>`;
+  bindAiPreview();
+}
+
+function bindAiPreview() {
+  const save = $('ai-prev-save'), del = $('ai-prev-del'), test = $('ai-prev-test'), out = $('ai-prev-out');
+  save?.addEventListener('click', async () => {
+    try {
+      S.aiPreview = await api('/api/ai/preview-key', { method: 'POST', body: { providerId: $('ai-prev-provider').value, key: $('ai-prev-key').value } });
+      $('ai-prev-key').value = '';
+      out.textContent = 'کلید آزمایشی ذخیره شد: ' + S.aiPreview.masked;
+      renderSettings();
+    } catch (e) { out.textContent = 'خطا: ' + e.message; }
+  });
+  del?.addEventListener('click', async () => {
+    S.aiPreview = await api('/api/ai/preview-key', { method: 'DELETE' });
+    out.textContent = 'کلید آزمایشی حذف شد.';
+    renderSettings();
+  });
+  test?.addEventListener('click', async () => {
+    out.textContent = 'در حال ارسال درخواست واقعی…';
+    try {
+      const r = await api('/api/ai/preview', { method: 'POST', body: { prompt: 'پاسخ کوتاه فارسی بده: اتصال برقرار است', providerId: $('ai-prev-provider').value } });
+      out.textContent = r.ok ? 'پاسخ واقعی: ' + r.text : r.status + ': ' + r.message;
+    } catch (e) { out.textContent = 'خطا: ' + e.message; }
+  });
 }
 
 export function renderServices() {

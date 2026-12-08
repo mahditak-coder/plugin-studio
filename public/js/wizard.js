@@ -2,7 +2,7 @@
 import { S, $, esc, icon, api } from './core.js';
 import { openDrawer, toast } from './ui.js';
 
-const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, browsers: ['chrome'], caps: [], plan: null, project: null, suggestion: null, language: 'js' };
+const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, browsers: ['chrome'], caps: [], plan: null, project: null, suggestion: null, language: 'js', aiProvider: 'openai-compatible', aiSuggest: [], providers: [] };
 const TITLES = ['ایده', 'پلتفرم', 'نوع افزونه', 'قابلیتها', 'Build Plan', 'تولید'];
 let root = null;
 
@@ -13,6 +13,7 @@ function safeSlug() {
 async function loadTypes() {
   const d = await api('/api/project-types');
   state.types = d.types || [];
+  try { state.providers = (await api('/api/ai/providers')).providers || []; } catch {}
   if (!state.typeId && state.types[0]) state.typeId = state.types[0].id;
 }
 
@@ -24,6 +25,8 @@ async function suggest() {
     const d = await api(`/api/project-types/suggest?idea=${encodeURIComponent(state.idea)}`);
     state.suggestion = d;
     if (d.typeId && (!state.typeId || state.step === 1)) state.typeId = d.typeId;
+    const a = await api(`/api/ai/suggest?idea=${encodeURIComponent(state.idea)}`);
+    state.aiSuggest = (a.recipes || []).map((r) => r.id);
   } catch {}
 }
 
@@ -126,14 +129,22 @@ async function loadCaps() {
   if (!host) return;
   try {
     const d = await api(`/api/capabilities?type=${encodeURIComponent(state.typeId)}`);
-    const defaults = (d.capabilities || []).filter((c) => c.default).map((c) => c.id);
-    state.caps = state.caps.length ? state.caps : defaults;
-    host.innerHTML = (d.capabilities || []).map((c) => `
-      <label class="suggestion"><input type="checkbox" data-cap value="${esc(c.id)}" ${state.caps.includes(c.id) ? 'checked' : ''}>
-      <span><strong>${esc(c.name)}</strong><span>${esc(c.description)}</span></span></label>`).join('') || '<p class="hint">قابلیت اختیاری برای این نوع وجود ندارد.</p>';
+    const all = d.capabilities || [];
+    const defaults = all.filter((c) => c.default).map((c) => c.id);
+    const aiDefaults = [...new Set([...state.aiSuggest, ...(String(state.subtype || '').endsWith('ai-assistant') ? ['ai-chat'] : [])])];
+    if (!state.caps.length) state.caps = [...defaults, ...aiDefaults];
+    const normal = all.filter((c) => c.group !== 'ai');
+    const ai = all.filter((c) => c.group === 'ai');
+    const card = (c) => `<label class="suggestion"><input type="checkbox" data-cap value="${esc(c.id)}" ${state.caps.includes(c.id) ? 'checked' : ''}><span><strong>${esc(c.name)}</strong><span>${esc(c.description)}</span></span></label>`;
+    host.innerHTML = `${normal.map(card).join('') || '<p class="hint">قابلیت اختیاری برای این نوع وجود ندارد.</p>'}
+      ${ai.length ? `<div class="card" style="margin-top:12px"><div class="card-head"><h3 class="card-title">هوش مصنوعی</h3><span class="badge badge-brand">قابل ترکیب با هر subtype</span></div>
+      <label class="field"><span>Provider پیش‌فرض (مدیر افزونه می‌تواند عوض کند)</span><select id="w-ai-provider" class="select">${state.providers.map((p) => `<option value="${esc(p.id)}" ${state.aiProvider === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+      ${ai.map(card).join('')}
+      <p class="hint">افشای داده: متن/دادهٔ لازم فقط پس از اقدام کاربر به provider ارسال می‌شود. کلید در لایهٔ امن هر پلتفرم ذخیره می‌شود، نه در سورس.</p></div>` : ''}`;
     host.querySelectorAll('[data-cap]').forEach((b) => b.addEventListener('change', () => {
       state.caps = [...host.querySelectorAll('[data-cap]:checked')].map((x) => x.value);
     }));
+    host.querySelector('#w-ai-provider')?.addEventListener('change', (e) => { state.aiProvider = e.target.value; });
   } catch (e) { host.textContent = e.message; }
 }
 
@@ -145,16 +156,17 @@ async function next() {
   if (state.step === 4) {
     try {
       const slug = safeSlug();
-      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', target: state.typeId, subtype: state.subtype, language: state.language, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
+      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', target: state.typeId, subtype: state.subtype, language: state.language, capabilities: state.caps, aiProvider: state.aiProvider, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       state.project = created.project;
-      const d = await api(`/api/projects/${slug}/plan`, { method: 'POST', body: { idea: state.idea, typeId: state.typeId, subtype: state.subtype, capabilities: state.caps, language: state.language, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
+      const d = await api(`/api/projects/${slug}/plan`, { method: 'POST', body: { idea: state.idea, typeId: state.typeId, subtype: state.subtype, capabilities: state.caps, language: state.language, aiProvider: state.aiProvider, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       if (!d.ok) throw new Error(d.message);
       state.plan = d.artifacts?.[0] || null;
-      await api(`/api/projects/${slug}/manifest`, { method: 'PATCH', body: { capabilities: state.caps, subtype: state.subtype, language: state.language, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
+      await api(`/api/projects/${slug}/manifest`, { method: 'PATCH', body: { capabilities: state.caps, subtype: state.subtype, language: state.language, aiProvider: state.aiProvider, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       await import('./projects.js').then((p) => p.load());
     } catch (e) { return toast(e.message, 'error'); }
   }
   state.step++; render();
+  if (state.step === 4) loadCaps();
 }
 
 async function generate() {

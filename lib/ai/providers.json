@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "providers": [
+    {
+      "id": "openai-compatible", "name": "سازگار با OpenAI", "baseUrl": "https://api.openai.com/v1/chat/completions",
+      "auth": { "header": "Authorization", "scheme": "Bearer" }, "streaming": true, "vision": true, "toolCalling": true, "embeddings": true,
+      "defaultModels": ["gpt-4o-mini", "gpt-4o"], "host": "https://api.openai.com"
+    },
+    {
+      "id": "openrouter", "name": "OpenRouter", "baseUrl": "https://openrouter.ai/api/v1/chat/completions",
+      "auth": { "header": "Authorization", "scheme": "Bearer" }, "streaming": true, "vision": true, "toolCalling": true, "embeddings": false,
+      "defaultModels": ["openai/gpt-4o-mini", "anthropic/claude-3.5-sonnet"], "host": "https://openrouter.ai"
+    },
+    {
+      "id": "anthropic", "name": "Anthropic", "baseUrl": "https://api.anthropic.com/v1/messages",
+      "auth": { "header": "x-api-key", "scheme": "" }, "streaming": true, "vision": true, "toolCalling": true, "embeddings": false,
+      "defaultModels": ["claude-3-5-sonnet-latest", "claude-3-5-haiku-latest"], "host": "https://api.anthropic.com",
+      "extraHeaders": { "anthropic-version": "2023-06-01" }
+    },
+    {
+      "id": "google-gemini", "name": "Google Gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/models",
+      "auth": { "header": "x-goog-api-key", "scheme": "" }, "streaming": true, "vision": true, "toolCalling": true, "embeddings": true,
+      "defaultModels": ["gemini-1.5-flash", "gemini-1.5-pro"], "host": "https://generativelanguage.googleapis.com"
+    },
+    {
+      "id": "ollama-local", "name": "Ollama (محلی)", "baseUrl": "http://127.0.0.1:11434/api/chat",
+      "auth": { "header": null, "scheme": "" }, "streaming": true, "vision": false, "toolCalling": false, "embeddings": true,
+      "defaultModels": ["llama3.2", "qwen2.5"], "host": "http://127.0.0.1:11434"
+    },
+    {
+      "id": "custom-endpoint", "name": "آدرس سفارشی", "baseUrl": "",
+      "auth": { "header": "Authorization", "scheme": "Bearer" }, "streaming": false, "vision": false, "toolCalling": false, "embeddings": false,
+      "defaultModels": [], "host": ""
+    }
+  ]
+}

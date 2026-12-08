@@ -11,8 +11,7 @@
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -w -p ./",
-    "lint": "node --check extension.js",
-    "vscode:prepublish": "npm run compile"
+    "lint": "node --check extension.js"
   },
   "devDependencies": {
     "@types/vscode": "^1.85.0",

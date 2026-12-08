@@ -114,7 +114,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 
 `GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
 
-last `npm test`: **251 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۵: WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
+last `npm test`: **303 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۶: WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
 
 ## فاز ۳ — خانوادهٔ WordPress و WooCommerce
 
@@ -296,6 +296,37 @@ VS Marketplace، Open VSX، Obsidian Community Plugins و Figma Community تعر
 5. `npm test` را اجرا کنید. جزئیات بیشتر در `docs/adapter-development.md`.
 
 
+## فاز ۶ — لایهٔ قابلیت AI چندپلتفرمی
+
+هوش مصنوعی داخل افزونهٔ تولیدشده حالا یک capability مشترک روی هر ۶ خانواده است، نه subtype جداگانه. جزئیات کامل در `docs/ai-capability-layer.md`.
+
+- **۶ provider:** openai-compatible، openrouter، anthropic، google-gemini، ollama-local، custom-endpoint.
+- **۱۰ recipe:** summarize، translate، rewrite، generate، chat، classify، extract، vision، knowledge-base، actions.
+- provider، endpoint و model در کد افزونه hardcode نمی‌شوند و از تنظیمات افزونه خوانده می‌شوند.
+- محل کلید بر اساس پلتفرم: option/ثابت wp-config (وردپرس)، `storage.local` فقط در background (مرورگر)، `SecretStorage` (VS Code)، تنظیمات ماسک‌شده (Obsidian)، `clientStorage` (Figma)، `GM_setValue` (userscript).
+- کلید در content script، webview، UI thread فیگما یا JS سمت کاربر وردپرس ممنوع است و تست مشترک این را بررسی می‌کند.
+- تشخیص دو مرحله‌ای است: اول پلتفرم/subtype، سپس recipeها از متن. مثال «ابزار مدیریت سفارش ووکامرس که سفارش‌های مشکوک را علامت بزند» → `woocommerce-order-tool` + `ai-classify`.
+- `ai-actions` فقط با تأیید کاربر اجرا می‌شود. حالت بدون کلید باعث crash نمی‌شود و حالت نمایشی پیش‌فرض وجود ندارد.
+
+### کلید آزمایشی پیش‌نمایش
+
+در تنظیمات استودیو می‌توانید کلید یک provider را فقط برای پیش‌نمایش وارد کنید. این کلید در `workspace/ai-preview.json` (gitignored، دسترسی ۰۶۰۰) ذخیره می‌شود، در UI ماسک است، دکمهٔ حذف دارد و هرگز داخل پروژه، scaffold یا ZIP نمی‌رود. بدون کلید، پیش‌نمایش AI وضعیت **BLOCKED** می‌گیرد و پاسخ ساختگی نمی‌دهد.
+
+> **هشدار هزینه و حریم خصوصی:** هر فراخوانی AI ممکن است هزینه داشته باشد (تخمین: هر خلاصه‌سازی حدود یک درخواست با ۱ تا ۳ هزار توکن). متن انتخابی فقط پس از اقدام شما به provider ارسال می‌شود؛ کلید در لاگ نوشته نمی‌شود.
+
+### ابزارهای build
+
+`typescript@5.4.5`، `esbuild`، `@vscode/vsce` و `web-ext` به‌صورت devDependency محلی نصب شدند. `typescript` آخرین نسخه روی android-arm64 باینری native ندارد؛ نسخهٔ ۵.۴.۵ (JS خالص) استفاده شد. حجم `node_modules` حدود ۲۰۰ مگابایت است.
+
+نتیجهٔ تست‌های قبلاً BLOCKED پس از نصب:
+
+- VSIX رسمی با `vsce`: **ساخته شد** (نه BLOCKED).
+- build Widget فیگما با `esbuild`: **PASS**.
+- build Obsidian با `esbuild`: **PASS**.
+- `web-ext lint` برای Firefox: **PASS با ۰ خطا**.
+- `tsc --noEmit` برای پروژه‌های VS Code: **BLOCKED**، چون `node_modules` و `@types/vscode` داخل پروژه نصب نشده‌اند (نصب ابزار در استودیو کافی نیست). دستور: `npm install` در پوشهٔ پروژه.
+
+
 ## اتصال واقعی به OpenCode
 
 روش رسمی از `--help` نسخهٔ 2.4.5 استخراج شد (حدس زده نشده):
@@ -412,7 +443,7 @@ opencode --version
 opencode models
 ```
 
-آخرین اجرای `npm test`: **251 Pass / 0 Fail**.
+آخرین اجرای `npm test`: **303 Pass / 0 Fail**.
 
 **BLOCKED در محیط ساخت:** اجرای مرورگر واقعی، گرفتن screenshot و اندازهگیری دقیق عرض ۳۶۰/۳۹۰/۷۶۸/۱۰۲۴/۱۴۴۰ پیکسل در این محیط Termux میسر نبود. رابط از طریق HTTP و تمام endpointها تست شد، اما بازطراحی بصری در مرورگر گوشی باید توسط کاربر تأیید شود؛ هیچ نتیجهٔ ساختگیای مبنی بر موفقیت بصری ثبت نشده است.
 

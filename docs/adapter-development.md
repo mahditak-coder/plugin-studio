@@ -150,3 +150,36 @@ Adapterهای `vscode-extension`، `obsidian-plugin` و `figma-plugin` دقیق�
 - پیش‌نمایش یک استراتژی صادقانه است: شبیه‌ساز داخلی یا BLOCKED با دلیل. Widget فیگما هرگز با Plugin معمولی مخلوط نمی‌شود.
 
 برای افزودن subtype جدید، فقط فایل‌های همان Adapter و یک ردیف در `config/project-types.json` تغییر می‌کنند؛ `lib/core/` دست نمی‌خورد.
+
+## اتصال AI به یک Adapter جدید
+
+لایهٔ AI در `lib/ai` مشترک است. برای پلتفرم جدید:
+
+1. یک binding در `lib/ai/bindings/<platform>.js` بسازید و آن را در `bindings/index.js` ثبت کنید.
+2. در binding این‌ها را تعریف کنید:
+   - `keyStore`: محل مجاز نگهداری کلید.
+   - `files(ctx)`: فایل‌های ماژول AI که باید تزریق شوند.
+   - `inject(ctx)`: اتصال ماژول به entry point (append/replace).
+   - `manifestFiles` و `manifestPatch`: مجوز دامنهٔ provider و entry لازم.
+   - `readmeFiles` و `readme`: متن حریم خصوصی افزونه.
+   - `keyPatterns`: الگوهای اثبات ذخیره در لایهٔ درست.
+   - `forbiddenLayers`: بررسی نبود کلید در لایه‌های ممنوع.
+   - `hostCheck`: بررسی ثبت دامنهٔ provider در permission پلتفرم.
+   - `permissions`: فهرست مجوزهای اضافه‌شده و دلیل.
+3. در Adapter خود در `createScaffold` بعد از ساخت قالب این را صدا بزنید:
+
+```js
+import { isRecipe, applyToProject, validateProject } from '../../ai/registry.js';
+const recipes = (capabilities || []).filter(isRecipe);
+if (recipes.length) await applyToProject({ slug, platform: 'vscode', recipes, providerId: aiProvider });
+```
+
+4. در `test()` این را به گزارش اضافه کنید:
+
+```js
+out.checks.push(...validateProject({ slug, platform: 'vscode', recipes: (m?.capabilities || []).filter(isRecipe) }));
+```
+
+5. اگر پلتفرم جدید است، در `lib/ai/registry.js` تابع `platformForProject` را گسترش دهید.
+6. capabilityهای recipe را در `config/capabilities.json` (با `group: "ai"`) و در `capabilities` نوع مربوطه اضافه کنید.
+7. `npm test` را اجرا کنید؛ validatorهای مشترک timeout، خطاهای 401/429/5xx، حالت بدون کلید، نبود کلید hardcode، لایهٔ ممنوع، دامنهٔ provider و متن حریم خصوصی را بررسی می‌کنند.

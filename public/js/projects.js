@@ -75,6 +75,8 @@ export async function load() {
     const d = await api('/api/bootstrap');
     S.projects = d.projects || []; S.gh = d.github || null; S.runtime = d.runtime || null;
     S.busy = !!d.busy;
+    try { S.aiPreview = await api('/api/ai/preview-key'); } catch {}
+    try { S.aiProviders = (await api('/api/ai/providers')).providers || []; } catch {}
     render();
     if (!S.slug && S.projects.length) await select(S.projects[0].slug);
     else if (S.slug) await refreshProject();

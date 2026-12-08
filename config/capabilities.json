@@ -881,6 +881,252 @@
       "permissions": [],
       "risk": "API جدا",
       "validator": "adapter"
+    },
+    {
+      "id": "ai-summarize",
+      "name": "خلاصه‌سازی",
+      "description": "خلاصهٔ متن یا انتخاب",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [],
+      "dataSent": "ارسال متن انتخاب‌شده",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-translate",
+      "name": "ترجمه",
+      "description": "ترجمه با زبان مبدأ/مقصد",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [],
+      "dataSent": "ارسال متن و زبان",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-rewrite",
+      "name": "بازنویسی",
+      "description": "بازنویسی با لحن/طول",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [],
+      "dataSent": "ارسال متن و تنظیمات لحن",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-generate",
+      "name": "تولید محتوا",
+      "description": "تولید متن از دستور",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [],
+      "dataSent": "ارسال دستور و context",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-chat",
+      "name": "گفت‌وگو",
+      "description": "چت با تاریخچهٔ محدود",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [],
+      "dataSent": "ارسال پیام‌های اخیر",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-classify",
+      "name": "دسته‌بندی",
+      "description": "برچسب‌زنی و تشخیص",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [],
+      "dataSent": "ارسال متن و برچسب‌های مجاز",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-extract",
+      "name": "استخراج JSON",
+      "description": "استخراج ساختاریافته",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [],
+      "dataSent": "ارسال متن و schema",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-vision",
+      "name": "تحلیل تصویر",
+      "description": "توضیح تصویر (vision)",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [
+        "vision"
+      ],
+      "dataSent": "ارسال تصویر",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-knowledge-base",
+      "name": "پایگاه دانش",
+      "description": "پرسش از اسناد",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [
+        "embeddings اختیاری"
+      ],
+      "dataSent": "ارسال قطعه‌های مرتبط",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
+    },
+    {
+      "id": "ai-actions",
+      "name": "اجرای عمل",
+      "description": "اجرای action با تأیید",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension",
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "group": "ai",
+      "parent": "ai-api",
+      "requires": [
+        "tool-calling"
+      ],
+      "dataSent": "ارسال زمینه و actionهای مجاز",
+      "permissions": [
+        "کلید API در لایهٔ امن هر پلتفرم"
+      ],
+      "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
+      "validator": "lib/ai/validators"
     }
   ]
 }
