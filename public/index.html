@@ -1,119 +1,155 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="csrf-token" content="__CSRF_TOKEN__">
-  <meta name="color-scheme" content="dark">
-  <title>Plugin Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="csrf-token" content="__CSRF_TOKEN__">
+<title>Plugin Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/shell.css">
+<link rel="stylesheet" href="/css/pages.css">
 </head>
 <body>
-<header>
-  <h1>Plugin Studio</h1>
-  <div id="badges" class="badges"></div>
+<div class="app">
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn nav-toggle" aria-label="باز کردن منو"></button>
+  <a href="#" class="brand" data-nav="projects" aria-label="صفحهٔ پروژهها">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h6a4 4 0 0 1 0 8H8zM8 11v10"/><path d="m16 15 2 2-2 2M20 14v2"/></svg></span>
+    <span><span class="brand-name" data-brand-name>Plugin Studio</span><span class="brand-tagline" data-brand-tagline></span></span>
+  </a>
+  <div class="topbar-project"><span class="label">پروژهٔ فعال</span><strong id="active-project">—</strong></div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-actions">
+    <span class="save-state" id="save-state"><i class="dot"></i><span>ذخیره شده</span></span>
+    <button id="quick-run" class="btn btn-ghost quick-run">اجرای سریع</button>
+    <button id="project-menu-btn" class="icon-btn" aria-label="عملیات پروژه" aria-expanded="false"></button>
+    <div id="project-menu" class="popover hidden" role="menu"></div>
+  </div>
 </header>
 
-<nav id="tabs" class="tabs" aria-label="تبها">
-  <button data-tab="projects" class="active">پروژهها</button>
-  <button data-tab="chat">گفتوگو</button>
-  <button data-tab="files">فایلها</button>
-  <button data-tab="preview">پیشنمایش</button>
-  <button data-tab="tests">تست</button>
-  <button data-tab="output">خروجی و GitHub</button>
-  <button data-tab="settings">تنظیمات و وضعیت</button>
-</nav>
+<div class="workspace">
+  <aside id="sidebar" class="sidebar" aria-label="ناوبری اصلی">
+    <div class="sidebar-group">
+      <div class="sidebar-label">محیط کار</div>
+      <button class="nav-item" data-nav="projects"></button>
+      <button class="nav-item" data-nav="build"></button>
+      <button class="nav-item" data-nav="preview"></button>
+      <button class="nav-item" data-nav="tests"></button>
+      <button class="nav-item" data-nav="output"></button>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-label">ابزارها</div>
+      <button class="nav-item" data-nav="files"></button>
+      <button class="nav-item" data-nav="settings"></button>
+      <button class="nav-item" data-nav="services"></button>
+      <button class="nav-item" data-nav="about"></button>
+    </div>
+    <div class="sidebar-group"><div class="sidebar-label" id="sidebar-engine"></div></div>
+  </aside>
 
-<main>
-  <section id="tab-projects" class="panel active">
-    <h2>پروژهها</h2>
-    <p class="hint">نسخهٔ حاضر فقط افزونهٔ سادهٔ وردپرس را پشتیبانی میکند. ووکامرس و افزونهٔ مرورگر بعداً اضافه میشوند.</p>
-    <form id="create-form" class="card">
-      <label>نام فارسی پروژه <input id="project-name" name="name" required maxlength="120" placeholder="مثلاً سلام استودیو"></label>
-      <label>slug انگلیسی <input id="project-slug" name="slug" required pattern="[a-z][a-z0-9-]{1,48}[a-z0-9]" placeholder="مثلاً my-first-plugin" dir="ltr"></label>
-      <button type="submit" id="create-btn">ساخت پروژه</button>
-      <p class="why">slug فقط حروف کوچک انگلیسی، عدد و خط تیره؛ حداقل ۳ و حداکثر ۵۰ نویسه.</p>
-    </form>
-    <div id="project-list" class="list"></div>
-  </section>
-
-  <section id="tab-chat" class="panel">
-    <h2>گفتوگو با OpenCode</h2>
-    <p id="chat-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
-    <div id="chat-log" class="chat-log" aria-live="polite"></div>
-    <form id="chat-form" class="card sticky">
-      <textarea id="chat-input" rows="3" placeholder="درخواست خود را به فارسی بنویسید…" disabled></textarea>
-      <div class="row">
-        <button type="submit" id="chat-send" disabled>ارسال</button>
-        <button type="button" id="chat-stop" class="danger" disabled>توقف</button>
+  <main class="main" id="main">
+    <section class="page" id="page-projects">
+      <div class="page-head"><div><h1>پروژههای من</h1><p>افزونههای وردپرس خود را بسازید، آزمایش کنید و بستهبندی نمایید.</p></div></div>
+      <div class="row" style="margin-bottom:20px">
+        <button id="new-project-btn" class="btn btn-primary"></button>
+        <button id="import-project-btn" class="btn" disabled title="علت: واردکردن پروژه در نسخهٔ حاضر پیاده نشده است"></button>
+        <span class="hint" id="import-hint"></span>
       </div>
-      <p class="why" id="chat-status">وضعیت: نامشخص</p>
-    </form>
-  </section>
+      <div class="stat-row" id="project-stats"></div>
+      <div class="grid grid-2" id="project-grid"></div>
+    </section>
 
-  <section id="tab-files" class="panel">
-    <h2>فایلهای پروژه</h2>
-    <p id="files-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
-    <div class="columns">
-      <div id="file-tree" class="list"></div>
-      <div class="code-wrap">
-        <div class="code-head"><span id="file-path" dir="ltr">—</span></div>
-        <pre id="file-code" dir="ltr"><code></code></pre>
+    <section class="page hidden" id="page-build">
+      <div class="page-head"><div><h1>ساخت افزونه</h1><p>درخواست خود را به فارسی توضیح دهید؛ موتور فایلهای واقعی پروژه را مینویسد.</p></div><span id="build-status" class="engine-pill"></span></div>
+      <div class="stepper" id="stage-strip" style="margin-bottom:16px"></div>
+      <div class="chat-columns">
+        <div class="chat-wrap">
+          <div class="chips" id="chat-chips"></div>
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <form class="composer" id="chat-form">
+            <textarea class="textarea" id="chat-input" rows="3" placeholder="قابلیت افزونهای که میخواهی بسازی را توضیح بده…" maxlength="20000" disabled></textarea>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="icon-btn" id="attach-btn" disabled aria-label="افزودن فایل"></button>
+              <span class="hint" id="attach-hint"></span>
+              <div class="topbar-spacer"></div>
+              <span class="char-count" id="char-count"></span>
+              <button type="button" class="btn btn-danger" id="chat-stop" disabled></button>
+              <button type="submit" class="btn btn-primary" id="chat-send" disabled></button>
+            </div>
+            <div class="hint">ارسال: <b>Ctrl</b> + <b>Enter</b> · توقف هنگام تولید در دسترس است</div>
+          </form>
+        </div>
+        <aside class="card" id="activity-card">
+          <div class="card-head"><h3 class="card-title">فعالیت تولید</h3><button class="icon-btn" id="activity-toggle" aria-label="نمایش جزئیات"></button></div>
+          <div id="activity-content"></div>
+        </aside>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="tab-preview" class="panel">
-    <h2>پیشنمایش WordPress Playground</h2>
-    <p class="hint">بارگیری اولیه به اینترنت نیاز دارد. Playground جایگزین تست روی هاست واقعی نیست.</p>
-    <p id="preview-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
-    <div class="row">
-      <button id="preview-update" disabled>بهروزرسانی پیشنمایش</button>
-      <button id="preview-reset" disabled>بازنشانی محیط آزمایشی</button>
-      <button id="preview-newtab" class="ghost" disabled>بازکردن در تب جدا</button>
-    </div>
-    <div id="preview-status" class="status"></div>
-    <div id="preview-host" class="iframe-host"></div>
-  </section>
+    <section class="page hidden" id="page-files">
+      <div class="page-head"><div><h1>فایلهای پروژه</h1><p>فایلهای واقعی روی دیسک، بدون دادهٔ ساختگی.</p></div></div>
+      <div class="card" id="files-notice"></div>
+      <div class="file-layout" style="margin-top:16px">
+        <div class="card file-tree"><input class="input" id="file-search" placeholder="جست وجوی فایل" aria-label="جست وجوی فایل"><div id="file-tree" style="margin-top:8px"></div></div>
+        <div class="card" id="file-editor">
+          <div class="editor-bar"><span class="mono" id="file-path">—</span><div class="row"><button class="icon-btn" id="copy-file" aria-label="کپی کد" disabled></button><button class="icon-btn" id="back-files" aria-label="بازگشت به فهرست فایلها"></button></div></div>
+          <div class="editor"><div class="ln" id="file-lines"></div><pre><code id="file-code"></code></pre></div>
+        </div>
+      </div>
+    </section>
 
-  <section id="tab-tests" class="panel">
-    <h2>تستها</h2>
-    <p id="tests-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
-    <div class="row">
-      <button id="tests-run" disabled>تست</button>
-      <button id="tests-fix" disabled>ارسال خطاها برای اصلاح</button>
-    </div>
-    <p class="why">حلقهٔ اصلاح خودکار حداکثر ۳ تلاش دارد و بیش از آن متوقف میشود.</p>
-    <div id="test-report" class="report"></div>
-  </section>
+    <section class="page hidden" id="page-preview">
+      <div class="page-head"><div><h1>پیشنمایش زنده</h1><p>نصب واقعی افزونه در WordPress Playground و نمایش خروجی شورتکد.</p></div></div>
+      <div class="card">
+        <div class="row">
+          <div class="row" id="viewport-buttons"></div>
+          <button class="btn btn-sm" id="preview-refresh"></button>
+          <button class="btn btn-sm" id="preview-reset"></button>
+          <button class="btn btn-sm" id="preview-newtab"></button>
+          <div class="topbar-spacer"></div>
+          <span id="preview-state"></span>
+        </div>
+        <div class="hint" id="preview-updated"></div>
+        <div class="hint">بارگیری اولیه به اینترنت نیاز دارد. Playground جایگزین تست روی هاست واقعی نیست.</div>
+      </div>
+      <div class="browser" style="margin-top:16px">
+        <div class="browser-bar"><span class="browser-dots"><i></i><i></i><i></i></span><span class="browser-url">playground.wordpress.net</span><span id="preview-mode" class="mono">mobile</span></div>
+        <div class="viewport mobile" id="preview-viewport"><div class="preview-placeholder" id="preview-placeholder"></div><div id="preview-frame-host" class="hidden" style="width:100%"></div></div>
+      </div>
+    </section>
 
-  <section id="tab-output" class="panel">
-    <h2>خروجی و GitHub</h2>
-    <p id="output-why" class="why">علت غیرفعال بودن: ابتدا یک پروژه بسازید.</p>
-    <button id="zip-btn" disabled>ساخت و دانلود ZIP</button>
-    <div id="zip-info" class="status"></div>
-    <hr>
-    <button id="gh-prepare" disabled>بررسی GitHub و فهرست فایلها</button>
-    <div id="gh-info" class="status"></div>
-    <button id="gh-push" class="danger" disabled>ارسال به GitHub (پس از تأیید)</button>
-    <p class="why">پیشفرض مخزن private است. فقط پوشهٔ همان افزونه ارسال میشود؛ force push وجود ندارد.</p>
-  </section>
+    <section class="page hidden" id="page-tests">
+      <div class="page-head"><div><h1>مرکز تست</h1><p>آمادگی فنی بر اساس بررسیهای واقعی اجراشده.</p></div></div>
+      <div class="card"><div class="row"><div class="score-ring" id="test-score">—</div><div><div id="test-summary" class="row"></div><p class="hint" id="test-note">هنوز تستی اجرا نشده است.</p></div><div class="topbar-spacer"></div><button id="tests-fix" class="btn" disabled></button><button id="tests-run" class="btn btn-primary"></button></div></div>
+      <div id="test-list" class="grid" style="margin-top:16px"></div>
+    </section>
 
-  <section id="tab-settings" class="panel">
-    <h2>تنظیمات و وضعیت سرویسها</h2>
-    <div id="service-status" class="status"></div>
-    <h3>اتصال و مدل</h3>
-    <div id="engine-status" class="status"></div>
-    <h3>نکات امنیتی</h3>
-    <p class="hint">استودیو فقط روی 127.0.0.1 گوش میدهد. جدابودن پوشهٔ sandbox امنیتی نیست؛ کد تولیدشده را باید مانند یک برنامهٔ ناشناس بیاعتماد در نظر گرفت.</p>
-    <p class="hint">برای جلوگیری از قطع شدن توسط اندروید هنگام کار طولانی: <code>termux-wake-lock</code> بزنید و Phantom Process Killer را در تنظیمات توسعهدهنده اندروید غیرفعال کنید.</p>
-  </section>
-</main>
+    <section class="page hidden" id="page-output">
+      <div class="page-head"><div><h1>خروجی و انتشار</h1><p>بستهبندی نهایی افزونه و ارسال اختیاری به GitHub.</p></div></div>
+      <div class="grid grid-2">
+        <div class="card" id="zip-card"><div class="card-head"><h3 class="card-title">بستهٔ ZIP</h3><span class="badge badge-brand">WordPress</span></div><div id="zip-meta"></div><div class="row" style="margin-top:16px"><button id="zip-build" class="btn"></button><button id="zip-download" class="btn btn-primary" disabled></button></div><p class="hint" id="zip-hint"></p></div>
+        <div class="card" id="gh-card"><div class="card-head"><h3 class="card-title">GitHub</h3><span id="gh-auth"></span></div><div id="gh-meta"></div><div class="row" style="margin-top:16px"><button id="gh-prepare" class="btn"></button><button id="gh-push" class="btn btn-primary" disabled></button></div><p class="hint" id="gh-hint"></p></div>
+      </div>
+    </section>
 
-<div id="toast" class="toast" hidden></div>
+    <section class="page hidden" id="page-settings"><div class="page-head"><h1>تنظیمات</h1></div><div id="settings-content"></div></section>
+    <section class="page hidden" id="page-services"><div class="page-head"><h1>وضعیت سرویسها</h1></div><div id="services-content"></div></section>
+    <section class="page hidden" id="page-about"><div class="page-head"><h1>دربارهٔ استودیو</h1></div><div id="about-content"></div></section>
+  </main>
+
+  <aside id="detail-panel" class="detail-panel"></aside>
+</div>
+
+<nav class="bottom-nav" aria-label="ناوبری موبایل"></nav>
+</div>
+<div id="drawer-root"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
 <script type="module" src="/js/app.js"></script>
 </body>
 </html>

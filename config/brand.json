@@ -1,0 +1,17 @@
+{
+  "name": "Plugin Studio",
+  "tagline": "استودیوی ساخت، آزمایش و انتشار افزونه",
+  "shortName": "استودیو",
+  "monogram": "P",
+  "description": "ابزار حرفهای ساخت، آزمایش و بستهبندی افزونه وردپرس داخل Termux",
+  "colors": {
+    "brand": "#7C5CFC",
+    "brandHover": "#9278FF",
+    "brandGlow": "rgba(124, 92, 252, 0.22)",
+    "accent": "#22D3EE"
+  },
+  "links": {
+    "docs": "README.md"
+  },
+  "version": "1.0.0"
+}

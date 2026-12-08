@@ -53,6 +53,41 @@ termux-wake-lock
 
 همچنین در **Developer options → Phantom process killer** اندروید ۱۲+ گزینهٔ مربوطه را غیرفعال کنید (یا Termux را در لیست استثناءها بگذارید). پس از اتمام: `termux-wake-unlock`.
 
+## رابط کاربری نسخهٔ ۲
+
+رابط یک محیط کاری تکصفحهای است، نه landing page:
+
+| مسیر | فایل |
+|---|---|
+| پوسته و صفحات | `public/index.html` |
+| Design tokens | `public/css/tokens.css` |
+| کامپوننتها | `public/css/components.css` |
+| هدر، سایدبار و ناوبری موبایل | `public/css/shell.css` |
+| استایل صفحات | `public/css/pages.css` |
+| منطق و اتصال API | `public/js/*.js` |
+| مجموعهٔ آیکون SVGinternal | `public/js/icons.js` |
+
+- دسکتاپ: سایدبار راست ۲۴۰px، هدر باریک، پنل جزئیات سمت چپ در صفحهٔ ساخت، قابلجمعکردن.
+- موبایل: هدر فشرده، bottom navigation با ۵ مقصد (پروژهها، ساخت، پیشنمایش، تست، خروجی)، منوی «بیشتر» شامل فایلها، GitHub، تنظیمات، وضعیت سرویسها و درباره.
+- RTL برای متن، LTR و monospace برای کد، مسیر، slug و لاگ. فونت Vazirmatn با fallback فارسی.
+- تمام وضعیتها (اتصال موتور، تستها، فعالسازی Playground، GitHub) از endpointهای واقعی میآیند؛ نشان سبز ثابت یا عدد ساختگی وجود ندارد.
+- دکمههای پیادهنشده (واردکردن پروژه، افزودن فایل، ووکامرس) غیرفعالاند و علت در رابط نوشته شده است.
+
+### برند
+
+نام، شعار، تکستنویس و رنگ اصلی در `config/brand.json` قرار دارد. سرور آن را از `/api/brand` میخواند و رابط بدون تغییر کد، متغیرهای CSS و عنوان را بهروز میکند. لوگوی داخلی ترکیب P، براکت و جرقه است و از بیرون بارگذاری نمیشود.
+
+### endpointهای جدید
+
+| متد | مسیر | کار |
+|---|---|---|
+| GET | `/api/brand` | تنظیمات برند |
+| GET | `/api/health` | وضعیت واقعی موتور (`ready`, `generating`, `disconnected`, `error`) |
+| PATCH | `/api/projects/:slug` | تغییر نام پروژه |
+| DELETE | `/api/projects/:slug` | حذف پروژه (پس از تأیید) |
+
+تمام endpointهای قبلی (`/api/bootstrap`, `/api/chat/*`, `/api/preview/*`, `/api/tests/run`, `/api/fix`, `/api/zip/:slug`, `/api/github/*`, `/api/events`) بدون تغییر کار میکنند. پاسخ `/api/preview/prepare` اکنون `sha256` و `builtAt` واقعی هم دارد.
+
 ## اتصال واقعی به OpenCode
 
 روش رسمی از `--help` نسخهٔ 2.4.5 استخراج شد (حدس زده نشده):
@@ -162,10 +197,15 @@ tar -czf ~/plugin-studio-backup.tgz -C ~/plugin-studio workspace/projects
 ## عیبیابی
 
 ```bash
+npm test               # تست یکپارچه: سرور موقت، برند، سلامت، ساخت/خواندن/تست/ZIP/GitHub/تغییر نام/حذف
 npm run check          # بررسی سینتکس ماژولها
 npm run smoke          # آزمون دود واقعی (سرور باید درحال اجرا باشد)
 opencode --version
 opencode models
 ```
+
+آخرین اجرای `npm test`: **۱۳ Pass / 0 Fail**.
+
+**BLOCKED در محیط ساخت:** اجرای مرورگر واقعی، گرفتن screenshot و اندازهگیری دقیق عرض ۳۶۰/۳۹۰/۷۶۸/۱۰۲۴/۱۴۴۰ پیکسل در این محیط Termux میسر نبود. رابط از طریق HTTP و تمام endpointها تست شد، اما بازطراحی بصری در مرورگر گوشی باید توسط کاربر تأیید شود؛ هیچ نتیجهٔ ساختگیای مبنی بر موفقیت بصری ثبت نشده است.
 
 اگر چت خطای `Free usage limit reached` داد، همانطور که در بالا توضیح داده شد، مشکل از اتصال استودیو نیست بلکه سهمیهٔ ارائهدهنده است.

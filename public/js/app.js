@@ -1,37 +1,69 @@
-// نقطهٔ ورود UI: اتصال رویدادها و هماهنگسازی تبها.
-import { initTabs, initStream, badges } from './core.js';
-import { bootstrap, initProjects } from './projects.js';
-import { initChat, onProject as chatOnProject, onEvent as chatEvent, loadChat } from './chat.js';
-import { onProject as filesOnProject, initFiles } from './files.js';
-import { initPreview, onProject as previewOnProject } from './preview.js';
-import { initTests, onProject as testsOnProject } from './tests-ui.js';
-import { initOutput, onProject as outputOnProject } from './output.js';
-import { render as settingsRender } from './settings.js';
+// نقطهٔ ورود: وصل کردن پوسته، برند، سلامت و تمام صفحات به بکاند واقعی.
+import { S, $, api, setPage, renderNav, applyBrand, initStream, refreshProject } from './core.js';
+import { mountSprite, icon } from './icons.js';
+import { toast, openMoreMenu } from './ui.js';
+import { refreshHealth, renderHealth } from './health.js';
+import * as projects from './projects.js';
+import * as build from './build.js';
+import * as files from './files.js';
+import * as preview from './preview.js';
+import * as tests from './tests.js';
+import * as output from './output.js';
+import { renderInfo } from './info.js';
 
-function sync() {
-  chatOnProject();
-  filesOnProject();
-  previewOnProject();
-  testsOnProject();
-  outputOnProject();
-  settingsRender();
-  badges();
+function renderAll() {
+  projects.render(); build.render(); files.render(); preview.render(); tests.render();
+  output.render(); renderInfo(); renderHealth();
+  $('active-project').textContent = S.project?.name || '—';
+  $('project-menu-btn').disabled = !S.project;
 }
 
-window.addEventListener('ps-project', sync);
-window.addEventListener('ps-event', (e) => {
-  chatEvent(e.detail);
-  if (e.detail?.kind === 'done' && e.detail.slug === undefined) return;
-  if (e.detail?.kind === 'status') loadChat();
-});
+async function boot() {
+  mountSprite();
+  $('nav-toggle').innerHTML = icon('menu');
+  $('project-menu-btn').innerHTML = icon('more');
+  renderNav();
+  initStream();
+  projects.initProjects(); build.initBuild(); files.initFiles(); preview.initPreview();
+  tests.initTests(); output.initOutput();
 
-initTabs();
-initStream();
-initProjects();
-initChat();
-initFiles();
-initPreview();
-initTests();
-initOutput();
-sync();
-bootstrap();
+  try { applyBrand(await api('/api/brand')); } catch {}
+  await refreshHealth();
+  await projects.load();
+  if (S.slug) await refreshProject();
+  renderAll();
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-nav]');
+    if (!b) return;
+    e.preventDefault();
+    if (b.dataset.nav === 'more') { openMoreMenu(); return; }
+    setPage(b.dataset.nav);
+    $('sidebar')?.classList.remove('open');
+  });
+  $('nav-toggle').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+  $('quick-run').addEventListener('click', () => { setPage('build'); setTimeout(() => $('chat-input').focus(), 60); });
+  $('project-menu-btn').addEventListener('click', () => {
+    if (S.slug) projects.projectMenu(S.slug); else toast('ابتدا یک پروژه بسازید', 'error');
+  });
+
+  window.addEventListener('ps-go', (e) => setPage(e.detail));
+  window.addEventListener('ps-data', renderAll);
+  window.addEventListener('ps-health', () => { build.render(); renderInfo(); renderHealth(); });
+  window.addEventListener('ps-page', (e) => {
+    if (e.detail.id === 'build') build.render();
+    if (e.detail.id === 'files') files.render();
+    if (e.detail.id === 'preview') preview.render();
+    if (e.detail.id === 'tests') tests.render();
+    if (e.detail.id === 'output') output.render();
+    if (['settings', 'services', 'about'].includes(e.detail.id)) renderInfo();
+  });
+  window.addEventListener('ps-project', () => renderAll());
+  window.addEventListener('ps-event', async (d) => {
+    build.onEvent(d.detail);
+    if (d.detail?.kind === 'done') { await refreshProject(); await refreshHealth(); renderAll(); }
+  });
+  setInterval(() => refreshHealth(), 15000);
+}
+
+boot().catch((e) => toast(e.message, 'error'));

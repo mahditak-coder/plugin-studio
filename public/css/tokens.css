@@ -1,0 +1,95 @@
+/* Design tokens: تمام مقادیر مشترک در یکجا. رنگ برند از config/brand.json تزریق میشود. */
+:root {
+  --bg: #070A0F;
+  --surface-1: #0D121C;
+  --surface-2: #121925;
+  --surface-3: #172131;
+  --border: #253044;
+  --border-soft: #1C2637;
+  --text: #F4F7FB;
+  --text-2: #98A6BA;
+  --text-3: #8291A8;
+  --text-muted: #65748B;
+  --brand: #7C5CFC;
+  --brand-hover: #9278FF;
+  --brand-glow: rgba(124, 92, 252, 0.22);
+  --accent: #22D3EE;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --error: #F43F5E;
+  --info: #38BDF8;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  --fs-page: 24px;
+  --fs-section: 18px;
+  --fs-card: 15px;
+  --fs-body: 14px;
+  --fs-help: 12px;
+  --fs-code: 12.5px;
+  --fw-regular: 400;
+  --fw-medium: 600;
+  --fw-bold: 700;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, .5);
+
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-popover: 40;
+  --z-drawer: 60;
+  --z-modal: 80;
+  --z-toast: 100;
+
+  --t-fast: 120ms ease;
+  --t-panel: 200ms cubic-bezier(.2, .8, .2, 1);
+
+  --control: 44px;
+  --sidebar-w: 240px;
+  --topbar-h: 64px;
+  --bottom-h: 68px;
+  --font-ui: Vazirmatn, "Noto Sans Persian", Tahoma, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }
+::selection { background: var(--brand-glow); color: #fff; }
+.icon { width: 18px; height: 18px; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+.muted { color: var(--text-2); }
+.subtle { color: var(--text-muted); }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

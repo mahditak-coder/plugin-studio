@@ -1,167 +1,140 @@
-// پیشنمایش با کلاینت رسمی Playground (startPlaygroundWeb)، با اعتبارسنجی origin/source.
-import { S, $, esc, api, toast, enable } from './core.js';
+// پیشنمایش با کلاینت رسمی Playground، قاب مرورگر و اعتبارسنجی پیامها.
+import { S, $, esc, icon, api, fmtTime } from './core.js';
+import { toast, statusBadge } from './ui.js';
 
 const ORIGIN = 'https://playground.wordpress.net';
-let client = null;
-let iframe = null;
+let client = null, iframe = null;
 
 function base64ToBytes(b64) {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
+  const bin = atob(b64), out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
-
 function b64url(obj) {
-  const bytes = new TextEncoder().encode(JSON.stringify(obj));
   let s = '';
-  for (const b of bytes) s += String.fromCharCode(b);
+  for (const b of new TextEncoder().encode(JSON.stringify(obj))) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-
 function shortcodeOf() {
   const sc = S.preview?.shortcode || 'plugin_studio_hello';
   return /^[a-z][a-z0-9_-]{0,60}$/.test(sc) ? sc : 'plugin_studio_hello';
 }
-
 function postStep() {
   const sc = shortcodeOf();
-  const code = `<?php require_once '/wordpress/wp-load.php'; ` +
-    `$id = wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_title'=>'پیشنمایش Plugin Studio','post_content'=>'[${sc}]')); ` +
-    `update_option('show_on_front','page'); update_option('page_on_front',$id); echo $id;`;
-  return { step: 'runPHP', code };
+  return { step: 'runPHP', code: `<?php require_once '/wordpress/wp-load.php'; $id = wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_title'=>'پیشنمایش Plugin Studio','post_content'=>'[${sc}]')); update_option('show_on_front','page'); update_option('page_on_front',$id); echo $id;` };
 }
-
 function blueprintInstall(bytes, name) {
-  return {
-    $schema: 'https://playground.wordpress.net/blueprint-schema.json',
-    landingPage: '/',
+  return { $schema: 'https://playground.wordpress.net/blueprint-schema.json', landingPage: '/',
     preferredVersions: { php: '8.3', wp: 'latest' },
-    steps: [
-      { step: 'login', username: 'admin' },
+    steps: [{ step: 'login', username: 'admin' },
       { step: 'installPlugin', pluginData: { resource: 'literal', name, contents: bytes }, options: { activate: true } },
-      postStep(),
-    ],
-  };
+      postStep()] };
 }
-
 function blueprintForTab() {
-  const files = S.preview?.sourceFiles || {};
   const tree = { name: S.slug, files: {} };
-  for (const [rel, content] of Object.entries(files)) {
-    const parts = rel.split('/');
-    let node = tree;
-    for (const p of parts.slice(0, -1)) {
-      node.files[p] = node.files[p] || { name: p, files: {} };
-      node = node.files[p];
-    }
+  for (const [rel, content] of Object.entries(S.preview?.sourceFiles || {})) {
+    const parts = rel.split('/'); let node = tree;
+    for (const p of parts.slice(0, -1)) { node.files[p] = node.files[p] || { name: p, files: {} }; node = node.files[p]; }
     node.files[parts.at(-1)] = content;
   }
-  return {
-    $schema: 'https://playground.wordpress.net/blueprint-schema.json',
-    landingPage: '/',
-    steps: [
-      { step: 'login', username: 'admin' },
-      { step: 'writeFiles', writeToPath: `/wordpress/wp-content/plugins/${S.slug}`, filesTree: tree },
-      { step: 'activatePlugin', pluginPath: `${S.slug}/plugin.php`, pluginName: S.project?.name || S.slug },
-      postStep(),
-    ],
-  };
+  return { $schema: 'https://playground.wordpress.net/blueprint-schema.json', landingPage: '/', steps: [
+    { step: 'login', username: 'admin' },
+    { step: 'writeFiles', writeToPath: `/wordpress/wp-content/plugins/${S.slug}`, filesTree: tree },
+    { step: 'activatePlugin', pluginPath: `${S.slug}/plugin.php`, pluginName: S.project?.name || S.slug }, postStep()] };
 }
 
-function report(text, bad = false) {
-  $('preview-status').textContent = text;
-  $('preview-status').classList.toggle('error', bad);
+function setStatus(text, badge = '') {
+  $('preview-state').innerHTML = badge || `<span class="badge">${icon('clock')}${esc(text)}</span>`;
+  $('preview-updated').textContent = S.preview?.at ? `آخرین بهروزرسانی: ${fmtTime(S.preview.at)} · ${esc(S.preview.fileName)}` : '';
 }
-
 async function postResult(payload) {
   try { await api('/api/preview/result', { method: 'POST', body: { slug: S.slug, ...payload } }); } catch {}
 }
 
-export function onProject() {
-  const on = !!S.project;
-  enable('preview-update', on, on ? '' : 'ابتدا یک پروژه بسازید');
-  enable('preview-reset', on && !!iframe, on ? 'ابتدا پیشنمایش را بهروزرسانی کنید' : 'ابتدا یک پروژه بسازید');
-  enable('preview-newtab', on && !!S.preview, on ? 'ابتدا پیشنمایش را بهروزرسانی کنید' : 'ابتدا یک پروژه بسازید');
-  $('preview-why').textContent = on ? 'علت غیرفعال بودن: هیچکدام — کلاینت رسمی Playground استفاده میشود.' : 'علت غیرفعال بودن: ابتدا یک پروژه بسازید.';
-  if (!on) { iframe?.remove(); iframe = null; client = null; $('preview-host').innerHTML = ''; }
+export function render() {
+  const ready = !!S.preview;
+  $('preview-placeholder').classList.toggle('hidden', ready);
+  $('preview-frame-host').classList.toggle('hidden', !ready);
+  if (!ready) {
+    $('preview-placeholder').innerHTML = `<div><h3 class="card-title">پیشنمایشی آماده نیست</h3><p class="hint">برای ساخت پیشنمایش، ابتدا افزونه را تولید و تست کنید، سپس «تازهسازی» را بزنید.</p></div>`;
+    setStatus('آماده نشده');
+  } else {
+    const r = S.previewResult;
+    if (r) setStatus(r.activated ? 'افزونه نصب و فعال شد' : r.error || 'فعالسازی ناموفق', statusBadge(r.activated ? 'PASS' : 'FAIL', r.activated ? 'فعال' : 'خطا'));
+    else setStatus('در انتظار نتیجهٔ مرورگر', statusBadge('NOT_RUN', 'بررسی نشده'));
+  }
+  $('preview-refresh').disabled = !S.project;
+  $('preview-reset').disabled = !ready;
+  $('preview-newtab').disabled = !ready;
+  document.querySelectorAll('[data-vp]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vp === S.viewport)));
+  $('preview-viewport').className = `viewport ${S.viewport}`;
+  $('preview-mode').textContent = S.viewport;
 }
 
 async function start(bytes, name) {
-  report('در حال بارگیری کلاینت رسمی Playground…');
-  $('preview-host').innerHTML = '';
+  $('preview-frame-host').innerHTML = '';
   iframe = document.createElement('iframe');
   iframe.title = 'WordPress Playground';
   iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-downloads');
-  iframe.setAttribute('allow', 'clipboard-read; clipboard-write');
-  $('preview-host').appendChild(iframe);
+  $('preview-frame-host').appendChild(iframe);
   client = null;
+  setStatus('در حال بارگیری کلاینت رسمی…');
   const { startPlaygroundWeb } = await import(`${ORIGIN}/client/index.js`);
-  // پیامها فقط از مبدأ و پنجرهٔ iframe مورد انتظار پذیرفته میشوند.
   window.addEventListener('message', (ev) => {
     if (ev.origin !== ORIGIN || !iframe || ev.source !== iframe.contentWindow) return;
-    if (typeof ev.data === 'string' && ev.data.length < 300) report(`پیام Playground: ${ev.data}`);
+    if (typeof ev.data === 'string' && ev.data.length < 240) setStatus(`پیام Playground: ${ev.data}`);
   });
-  let installed = false, activated = false, bootError = null;
-  client = await startPlaygroundWeb({
-    iframe,
-    remoteUrl: ORIGIN + '/',
-    blueprint: blueprintInstall(bytes, name),
-    onBlueprintStepCompleted: (...args) => {
-      const raw = args[0];
-      const step = typeof raw === 'string' ? raw : (raw?.step || raw?.name || '');
-      if (step.includes('installPlugin')) installed = true;
-      if (step.includes('activatePlugin')) activated = true;
-    },
-  });
-  report('WordPress در حال بوت شدن است…');
+  let installed = false, activated = false, error = null;
+  client = await startPlaygroundWeb({ iframe, remoteUrl: ORIGIN + '/', blueprint: blueprintInstall(bytes, name),
+    onBlueprintStepCompleted: (...a) => {
+      const s = typeof a[0] === 'string' ? a[0] : (a[0]?.step || a[0]?.name || '');
+      if (s.includes('installPlugin')) installed = true;
+      if (s.includes('activatePlugin')) activated = true;
+    } });
   await client.goTo?.('/');
   try {
     const out = await client.run({ code: `<?php require_once '/wordpress/wp-load.php'; echo is_plugin_active('${S.slug}/plugin.php') ? '1' : '0'; echo '|' . do_shortcode('[${shortcodeOf()}]');` });
     const text = typeof out === 'string' ? out : (out?.text ?? JSON.stringify(out));
     activated = text.includes('1');
-    report(`فعالسازی: ${activated ? 'بله' : 'خیر'} · خروجی شورتکد: ${text.slice(0, 300)}`);
-    await postResult({ activated, plugin: `${S.slug}/plugin.php`, shortcode: shortcodeOf(), error: activated ? '' : 'افزونه فعال نشد' });
+    S.previewResult = { activated, plugin: `${S.slug}/plugin.php`, shortcode: shortcodeOf(), error: activated ? '' : 'افزونه فعال نشد' };
+    setStatus(`خروجی شورتکد: ${text.slice(0, 90)}`, statusBadge(activated ? 'PASS' : 'FAIL', activated ? 'فعال' : 'خطا'));
   } catch (e) {
-    bootError = e.message;
-    report(`بررسی فعالسازی ناموفق: ${e.message}`, true);
-    await postResult({ activated: installed && activated, plugin: `${S.slug}/plugin.php`, shortcode: shortcodeOf(), error: bootError });
+    error = e.message;
+    S.previewResult = { activated: installed && activated, plugin: `${S.slug}/plugin.php`, shortcode: shortcodeOf(), error };
+    setStatus(`بررسی فعالسازی ناموفق: ${error}`, statusBadge('FAIL', 'خطا'));
   }
-  enable('preview-reset', true);
+  await postResult(S.previewResult);
+  render();
 }
 
-export async function update() {
-  if (!S.slug) return;
+export async function refresh() {
+  if (!S.slug) { toast('ابتدا یک پروژه بسازید', 'error'); return; }
   try {
-    report('در حال ساخت ZIP موقت از سورس فعلی…');
+    setStatus('در حال ساخت ZIP موقت از سورس فعلی…');
     const d = await api('/api/preview/prepare', { method: 'POST', body: { slug: S.slug } });
-    S.preview = d;
-    onProject();
+    S.preview = d; render();
     await start(base64ToBytes(d.zipBase64), d.fileName);
-  } catch (e) {
-    report(`خطا: ${e.message}`, true);
-    toast(e.message, true);
-  }
+  } catch (e) { setStatus(`خطا: ${e.message}`, statusBadge('FAIL', 'خطا')); toast(e.message, 'error'); }
 }
 
 export function reset() {
   if (!S.preview) return;
-  $('preview-host').innerHTML = '';
-  iframe = null;
-  client = null;
-  onProject();
-  update();
+  $('preview-frame-host').innerHTML = ''; iframe = null; client = null;
+  S.previewResult = null; render(); refresh();
 }
-
 export function openTab() {
   if (!S.preview) return;
-  const url = `${ORIGIN}/?blueprint=${b64url(blueprintForTab())}`;
-  window.open(url, '_blank', 'noopener');
-  report('پیشنمایش در تب جدا باز شد. اگر iframe توسط مرورگر اندروید مسدود شده باشد، از این گزینه استفاده کنید.');
+  window.open(`${ORIGIN}/?blueprint=${b64url(blueprintForTab())}`, '_blank', 'noopener');
+  toast('پیشنمایش در تب جدا باز شد');
 }
-
 export function initPreview() {
-  $('preview-update').addEventListener('click', update);
+  $('viewport-buttons').innerHTML = [['mobile', 'موبایل', 'mobile'], ['tablet', 'تبلت', 'tablet'], ['desktop', 'دسکتاپ', 'desktop']]
+    .map(([id, label, ic]) => `<button class="btn btn-sm" data-vp="${id}" aria-pressed="false">${icon(ic)}${esc(label)}</button>`).join('');
+  document.querySelectorAll('[data-vp]').forEach((b) => b.addEventListener('click', () => { S.viewport = b.dataset.vp; render(); }));
+  $('preview-refresh').innerHTML = `${icon('refresh')}تازهسازی`;
+  $('preview-reset').innerHTML = `${icon('layers')}بازنشانی`;
+  $('preview-newtab').innerHTML = `${icon('external')}تب جدا`;
+  $('preview-refresh').addEventListener('click', refresh);
   $('preview-reset').addEventListener('click', reset);
   $('preview-newtab').addEventListener('click', openTab);
 }
