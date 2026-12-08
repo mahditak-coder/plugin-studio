@@ -1,9 +1,25 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "capabilities": [
-    { "id": "shortcode", "name": "شورتکد", "description": "ارائهٔ شورتکد قابلاستفاده در نوشتهها.", "icon": "code", "targets": ["wordpress-basic"], "enabled": true, "default": true },
-    { "id": "settings-page", "name": "صفحهٔ تنظیمات", "description": "صفحهٔ تنظیمات با nonce و بررسی capability.", "icon": "settings", "targets": ["wordpress-basic"], "enabled": true, "default": true },
-    { "id": "uninstall-cleanup", "name": "پاکسازی هنگام حذف", "description": "حذف گزینهها و دادهها هنگام uninstall.", "icon": "trash", "targets": ["wordpress-basic"], "enabled": true, "default": true },
-    { "id": "i18n-fa", "name": "بینالمللیسازی فارسی", "description": "آمادهسازی متنها با text domain و ترجمهٔ فارسی.", "icon": "layers", "targets": ["wordpress-basic"], "enabled": true, "default": false }
+    { "id": "shortcode", "name": "شورتکد", "description": "ارائهٔ شورتکد قابلاستفاده در نوشته‌ها.", "icon": "code", "targets": ["wordpress-basic"], "enabled": true, "default": true },
+    { "id": "admin-menu", "name": "منوی مدیریت", "description": "صفحه یا منو در پیشخوان وردپرس.", "icon": "grid", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true },
+    { "id": "settings-api", "name": "Settings API", "description": "صفحهٔ تنظیمات با register_setting و sanitize.", "icon": "settings", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true, "default": true },
+    { "id": "rest-api", "name": "REST API", "description": "ثبت route داخلی با permission_callback.", "icon": "activity", "targets": ["wordpress-basic"], "enabled": true },
+    { "id": "external-api", "name": "API خارجی", "description": "درخواست به سرویس خارجی با timeout و مدیریت خطا.", "icon": "external", "targets": ["wordpress-basic"], "enabled": true },
+    { "id": "ai-api", "name": "هوش مصنوعی", "description": "اتصال به سرویس مدل زبانی با کلید مدیر سایت.", "icon": "zap", "targets": ["wordpress-basic"], "enabled": true },
+    { "id": "ajax", "name": "AJAX", "description": "handler امن admin-ajax با nonce.", "icon": "terminal", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true },
+    { "id": "cron", "name": "Cron", "description": "زمان‌بندی کارهای دوره‌ای با wp_schedule_event.", "icon": "clock", "targets": ["wordpress-basic"], "enabled": true },
+    { "id": "custom-post-type", "name": "نوع محتوای سفارشی", "description": "register_post_type و متاباکس.", "icon": "layers", "targets": ["wordpress-basic"], "enabled": true },
+    { "id": "custom-database-table", "name": "جدول دیتابیس سفارشی", "description": "ساخت جدول با dbDelta و پاکسازی امن.", "icon": "package", "targets": ["wordpress-basic"], "enabled": true },
+    { "id": "gutenberg-block", "name": "بلوک گوتنبرگ", "description": "block.json و register_block_type.", "icon": "grid", "targets": ["wordpress-basic"], "enabled": true },
+    { "id": "woocommerce-hooks", "name": "هوک‌های ووکامرس", "description": "بررسی فعال‌بودن ووکامرس و ثبت هوک امن.", "icon": "package", "targets": ["woocommerce-extension"], "enabled": true, "default": true },
+    { "id": "checkout-fields", "name": "فیلد checkout", "description": "افزودن فیلد به فرم پرداخت با sanitize.", "icon": "file", "targets": ["woocommerce-extension"], "enabled": true },
+    { "id": "product-fields", "name": "فیلد محصول", "description": "فیلد سفارشی محصول با capability.", "icon": "file", "targets": ["woocommerce-extension"], "enabled": true },
+    { "id": "order-meta", "name": "متادیتای سفارش", "description": "ذخیره و نمایش امن دادهٔ سفارش.", "icon": "layers", "targets": ["woocommerce-extension"], "enabled": true },
+    { "id": "coupons-discounts", "name": "کوپن و تخفیف", "description": "تخفیف سبد یا کوپن با اعتبارسنجی مبلغ.", "icon": "zap", "targets": ["woocommerce-extension"], "enabled": true },
+    { "id": "email-notifications", "name": "ایمیل و اعلان", "description": "ایمیل سفارشی ووکامرس با escape.", "icon": "send", "targets": ["woocommerce-extension"], "enabled": true },
+    { "id": "reports", "name": "گزارش", "description": "گزارش یا جدول مدیریتی از دادهٔ واقعی.", "icon": "activity", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true },
+    { "id": "security-nonce", "name": "Nonce و capability", "description": "محافظت فرم و عملیات با nonce و current_user_can.", "icon": "shield", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true, "default": true },
+    { "id": "uninstall-cleanup", "name": "پاکسازی هنگام حذف", "description": "حذف داده‌های همین افزونه در uninstall.", "icon": "trash", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true, "default": true }
   ]
 }

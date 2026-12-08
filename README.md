@@ -104,7 +104,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 ```
 
 - `studio.project.json` هر پروژه با `schemaVersion: 1` ساخته میشود. پروژههای قدیمی بهطور خودکار مهاجرت میشوند و `project.json` آنها دستنخورده باقی میماند.
-- Type Registry فقط انواع دارای Adapter و `enabled: true` را در رابط نشان میدهد؛ ووکامرس و مرورگر فقط در نقشهٔ راهاند.
+- Type Registry فقط انواع دارای Adapter و `enabled: true` را در رابط نشان می‌دهد؛ در فاز ۳ WordPress و WooCommerce فعال‌اند و افزونهٔ مرورگر در نقشهٔ راه است.
 - ماشین وضعیت چرخهٔ `DRAFT → … → READY → PUBLISHED` و وضعیتهای جانبی `FAILED/BLOCKED/CANCELLED/NEEDS_APPROVAL` را اعمال میکند و انتقال نامعتبر را رد میکند.
 - هر عملیات تغییردهنده یک Job ثبتشده در `jobs.json` است و همزمان فقط یک Job در هر پروژه مجاز است.
 - Build Plan از رجیستریها و Adapter ساخته، ذخیره و پیش از تولید توسط کاربر تأیید میشود. Wizard ساخت از `/api/project-types` و `/api/capabilities` میخواند و چیزی را hardcode نمیکند.
@@ -114,7 +114,74 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 
 `GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
 
-آخرین `npm test`: **۳۸ Pass / 0 Fail** (شامل تستهای فاز ۲، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمامendpointهای قدیمی).
+last `npm test`: **79 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۳، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
+
+## فاز ۳ — خانوادهٔ WordPress و WooCommerce
+
+اکنون WordPress Adapter یک خانوادهٔ کامل است و subtypeها را از `lib/adapters/wordpress/subtypes.js` مدیریت می‌کند.
+
+### subtypeهای فعال
+
+| خانواده | subtype | قالب |
+|---|---|---|
+| WordPress | افزونهٔ ساده | `wordpress-basic` |
+| WordPress | صفحهٔ تنظیمات | `wordpress-settings-plugin` |
+| WordPress | ابزار مدیریت | `wordpress-admin-tool` |
+| WordPress | اتصال API | `wordpress-api-integration` |
+| WordPress | افزونهٔ هوش مصنوعی | `wordpress-ai-plugin` |
+| WordPress | بلوک Gutenberg | `gutenberg-block-basic` |
+| WooCommerce | افزونهٔ ساده | `woocommerce-basic` |
+| WooCommerce | تخفیف خودکار | `woocommerce-discount` |
+| WooCommerce | تغییر checkout | `woocommerce-checkout` |
+| WooCommerce | فیلد محصول/سفارش | `woocommerce-product-fields` |
+| WooCommerce | ابزار مدیریت سفارش | `woocommerce-order-tool` |
+| WooCommerce | ایمیل یا اعلان سفارش | `woocommerce-email-notification` |
+
+هر subtype دارای قالب، prompt، قابلیت‌های پیشنهادی، وابستگی‌ها، ریسک‌های امنیتی، معیارهای پذیرش، hookهای تست و استراتژی پیش‌نمایش/بسته‌بندی خودش است.
+
+### چطور subtype انتخاب می‌شود
+
+- در Wizard: ایده → خانواده (WordPress/WooCommerce) → subtype → قابلیت‌ها → Build Plan → تولید.
+- پیشنهاد خودکار از `/api/project-types/suggest?idea=...` می‌آید و بر اساس keywordهای فارسی هر subtype امتیاز می‌دهد (مثلاً «تخفیف» و «ووکامرس» → `woocommerce-discount`، «بلاک/گوتنبرگ» → `gutenberg-block-basic`، «هوش مصنوعی/خلاصه» → `wordpress-ai-plugin`).
+- پیشنهاد فقط پیشنهاد است؛ کاربر قبل از تولید آن را می‌بیند و می‌تواند تغییر دهد.
+- Build Plan شامل subtype، دلیل پیشنهاد، وابستگی‌ها، روش تست/پیش‌نمایش، ریسک‌ها و معیارهای پذیرش است.
+
+### محدودیت‌های Playground
+
+- بارگیری اولیه به اینترنت نیاز دارد.
+- برای subtypeهای WooCommerce، ووکامرس از مخزن رسمی وردپرس در Playground نصب می‌شود؛ اگر اینترنت یا دسترسی به wordpress.org نباشد، پیش‌نمایش با خطای واقعی متوقف می‌شود.
+- Playground جایگزین تست روی هاست واقعی نیست. نصب و تست WooCommerce روی مرورگر در محیط ساخت بررسی نشد (BLOCKED).
+- برای بلوک Gutenberg، assets آماده در scaffold هست و build اجباری نیست؛ اگر build سفارشی خواستید، در Build Plan ثبت می‌شود.
+
+### نکات امنیتی AI Plugin
+
+- کلید API فقط در option ذخیره می‌شود و در UI ماسک‌شده است؛ در کد hardcode نمی‌شود.
+- درخواست با `wp_remote_post`، timeout، مدیریت خطای شبکه/HTTP و rate limit انجام می‌شود.
+- هر درخواست AJAX با `check_ajax_referer` و `current_user_can` محافظت می‌شود.
+- بدون کلید، خطای فارسی قابل‌فهم نمایش داده می‌شود؛ هیچ پاسخ ساختگی تولید نمی‌شود.
+- پیش‌نمایش برای دیدن صفحهٔ تنظیمات نیازی به افشای کلید ندارد.
+
+### تفاوت WordPress Plugin و WooCommerce Extension
+
+- افزونهٔ وردپرس مستقل است و می‌تواند شورتکد، بلوک یا صفحهٔ مدیریت داشته باشد.
+- Extension ووکامرس باید `class_exists( 'WooCommerce' )` را بررسی کند، در نبود آن admin notice بدهد و هوک‌ها را فقط بعد از دسترسی به WooCommerce ثبت کند.
+- در ZIP هر دو یک پوشهٔ ریشه با slug دارند؛ نصب روی وردپرس از «افزونه‌ها → افزودن → بارگذاری» انجام می‌شود.
+
+### ساخت ZIP و نصب روی وردپرس واقعی
+
+1. در تب خروجی «ساخت ZIP» و سپس «دریافت ZIP» را بزنید (SHA-256 نمایش داده می‌شود).
+2. در وردپرس: افزونه‌ها → افزودن → بارگذاری افزونه → ZIP را انتخاب و نصب کنید.
+3. افزونه را فعال کنید. برای WooCommerce، ووکامرس باید از قبل نصب و فعال باشد.
+4. دادهٔ داخلی استودیو (`studio.project.json`، `build-plan.json`، `jobs.json`، `activity.json`، چت و لاگ) در ZIP نیست.
+
+### اضافه‌کردن subtype جدید
+
+1. پوشهٔ قالب را در `lib/adapters/wordpress/templates/<id>/` بساز (Plugin Header، ABSPATH، uninstall، readme).
+2. metadata را در `lib/adapters/wordpress/subtypes.js` اضافه کن (template، prompt، capabilities، testHooks، risks، acceptance، keywords).
+3. prompt را در `prompts/<id>.md` بنویس.
+4. id را در `config/project-types.json` در subtypeهای خانوادهٔ مربوط ثبت کن.
+5. `node scripts/lint-templates.js` و `npm test` را اجرا کن.
+
 
 ## اتصال واقعی به OpenCode
 

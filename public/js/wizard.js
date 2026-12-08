@@ -44,9 +44,21 @@ function body() {
       ${icon(x.icon || 'package')}<span><strong>${esc(x.name)}</strong><span>${esc(x.description)}${x.enabled === false ? ' · بهزودی' : ''}</span></span></button>`).join('')}</div>`;
   if (state.step === 3) return `<div class="grid">${(t?.subtypes || []).map((s) => `
     <button class="suggestion" data-sub="${esc(s.id)}" ${s.enabled === false ? 'disabled' : ''}>
-      ${icon('layers')}<span><strong>${esc(s.name)}</strong><span>${s.enabled === false ? 'بهزودی' : 'زیرنوع فعال'}</span></span></button>`).join('')}</div>`;
-  if (state.step === 4) return `<div class="grid" id="w-caps">در حال بارگیری قابلیتها…</div>`;
-  if (state.step === 5) return `<p class="hint">Build Plan ذخیره شد و قابل بررسی است. میتوانید با دکمهٔ بازگشت، ایده یا قابلیتها را ویرایش کنید.</p><pre class="log-box" id="w-plan">${esc(JSON.stringify(state.plan, null, 2))}</pre>`;
+      ${icon('layers')}<span><strong>${esc(s.name || s.id)}</strong><span>${esc(s.description || (s.enabled === false ? 'به‌زودی' : 'زیرنوع فعال'))}${s.dependencies?.length ? ' · نیازمند: ' + esc(s.dependencies.join('، ')) : ''}</span></span></button>`).join('')}</div>`;
+  if (state.step === 4) return `<div class="grid" id="w-caps">در حال بارگیری قابلیت‌ها…</div>`;
+  if (state.step === 5) {
+    const p = state.plan || {};
+    return `<p class="hint">Build Plan ذخیره شد. با «بازگشت» می‌توانید ایده یا قابلیت‌ها را ویرایش کنید.</p>
+      <div class="kv"><span class="k">نوع</span><span class="v">${esc(p.subtypeName || p.subtype || '—')}</span></div>
+      <div class="kv"><span class="k">خانواده</span><span class="v">${esc(p.family || '—')}</span></div>
+      <div class="kv"><span class="k">دلیل پیشنهاد</span><span class="v">${esc(p.suggestion?.reason || 'انتخاب دستی')}</span></div>
+      <div class="kv"><span class="k">وابستگی‌ها</span><span class="v">${esc((p.dependencies || []).join('، ') || 'ندارد')}</span></div>
+      <div class="kv"><span class="k">پیش‌نمایش</span><span class="v">${esc(p.previewMethod || '—')}</span></div>
+      <div class="kv"><span class="k">تست</span><span class="v">${esc(p.testMethod || '—')}</span></div>
+      <div class="hint" style="margin-top:10px">ریسک‌های امنیتی:</div><ul class="hint">${(p.securityRisks || []).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+      <div class="hint">معیارهای پذیرش:</div><ul class="hint">${(p.acceptanceCriteria || []).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+      <details><summary class="hint" style="cursor:pointer">نمایش کامل JSON</summary><pre class="log-box">${esc(JSON.stringify(p, null, 2))}</pre></details>`;
+  }
   return `<p class="hint">پس از تأیید، یک job واقعی با ردیابی وضعیت و لاگ آغاز میشود.</p><div id="w-run" class="status">آمادهٔ تولید</div>`;
 }
 
@@ -100,7 +112,7 @@ async function next() {
   if (state.step === 4) {
     try {
       const slug = safeSlug();
-      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', type: 'wordpress' } });
+      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', target: state.typeId, subtype: state.subtype } });
       state.project = created.project;
       const d = await api(`/api/projects/${slug}/plan`, { method: 'POST', body: { idea: state.idea, typeId: state.typeId, subtype: state.subtype, capabilities: state.caps, language: 'fa' } });
       if (!d.ok) throw new Error(d.message);

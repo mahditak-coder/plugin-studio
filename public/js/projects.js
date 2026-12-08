@@ -64,6 +64,7 @@ function suggestion(title, text, enabled) {
 export async function select(slug) {
   const d = await api(`/api/projects/${encodeURIComponent(slug)}`);
   S.slug = slug; S.project = d.project; S.files = d.files || []; S.chat = d.chat || []; S.report = d.report || null;
+  S.manifest = d.manifest || null; S.plan = d.plan || null; S.jobs = d.jobs || [];
   $('active-project').textContent = d.project.name;
   window.dispatchEvent(new CustomEvent('ps-project', { detail: { slug } }));
   render();

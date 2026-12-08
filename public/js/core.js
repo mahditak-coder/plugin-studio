@@ -105,5 +105,6 @@ export async function refreshProject() {
   if (!S.slug) return;
   const d = await api(`/api/projects/${encodeURIComponent(S.slug)}`);
   S.project = d.project; S.files = d.files || []; S.chat = d.chat || []; S.report = d.report || null;
+  S.manifest = d.manifest || null; S.plan = d.plan || null; S.jobs = d.jobs || [];
   window.dispatchEvent(new CustomEvent('ps-data', { detail: { slug: S.slug } }));
 }

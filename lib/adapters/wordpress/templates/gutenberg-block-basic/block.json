@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "{{SLUG}}/product-card",
+  "version": "1.0.0",
+  "title": "کارت معرفی محصول",
+  "category": "widgets",
+  "icon": "products",
+  "description": "نمایش یک کارت سادهٔ معرفی محصول.",
+  "supports": { "html": false },
+  "textdomain": "{{SLUG}}",
+  "attributes": {
+    "title": { "type": "string", "default": "محصول نمونه" },
+    "price": { "type": "string", "default": "" }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

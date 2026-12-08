@@ -60,3 +60,33 @@ node -e "import('./lib/adapters/echo/adapter.js').then(async m=>{const {checkCon
 ## نمونهٔ آزمایشی
 
 `lib/adapters/echo/` یک Adapter حداقلی است که فقط قرارداد را اثبات میکند. عمداً در رجیستری انواع و رابط عمومی ثبت نشده و نباید بهعنوان قابلیت کاربری نمایش داده شود.
+
+## مثال: افزودن subtype وردپرس
+
+فرض کنید subtype «فیلد سفارشی نوشته» می‌خواهید:
+
+1. `lib/adapters/wordpress/templates/post-meta-field/` با `plugin.php` (Plugin Header + ABSPATH)، `includes/meta.php` (متاباکس با nonce و capability)، `uninstall.php` و `readme.txt` بسازید.
+2. در `lib/adapters/wordpress/subtypes.js`:
+
+```js
+'wordpress-post-meta': {
+  id: 'wordpress-post-meta', typeId: 'wordpress-basic', family: 'wordpress',
+  name: 'فیلد سفارشی نوشته', description: 'متاباکس با ذخیرهٔ امن.',
+  template: 'post-meta-field', prompt: 'wordpress-post-meta.md',
+  capabilities: ['admin-menu', 'security-nonce', 'uninstall-cleanup'],
+  defaultCapabilities: ['security-nonce'],
+  dependencies: [], buildStep: null,
+  testHooks: ['header', 'abspath', 'uninstall', 'nonce', 'capability'],
+  preview: { provider: 'wordpress-playground', landingPage: '/wp-admin/' },
+  package: { format: 'zip' },
+  securityRisks: ['nonce و capability در ذخیرهٔ meta'],
+  acceptanceCriteria: ['متاباکس امن', 'uninstall پاکسازی'],
+  keywords: ['فیلد نوشته', 'متاباکس', 'post meta'],
+}
+```
+
+3. `prompts/wordpress-post-meta.md` را با قواعد این subtype بنویسید (common.md خودکار اضافه می‌شود).
+4. id را در `config/project-types.json` زیر subtypeهای `wordpress-basic` ثبت کنید.
+5. `node scripts/lint-templates.js && npm test` را اجرا کنید.
+
+هستهٔ Studio هیچ تغییری لازم ندارد؛ فقط Adapter و رجیستری‌ها تغییر می‌کنند.

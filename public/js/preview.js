@@ -19,9 +19,21 @@ function shortcodeOf() {
   const sc = S.preview?.shortcode || 'plugin_studio_hello';
   return /^[a-z][a-z0-9_-]{0,60}$/.test(sc) ? sc : 'plugin_studio_hello';
 }
+function isWoo() { return String(S.preview?.subtype || '').startsWith('woocommerce'); }
 function postStep() {
   const sc = shortcodeOf();
-  return { step: 'runPHP', code: `<?php require_once '/wordpress/wp-load.php'; $id = wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_title'=>'پیشنمایش Plugin Studio','post_content'=>'[${sc}]')); update_option('show_on_front','page'); update_option('page_on_front',$id); echo $id;` };
+  const block = S.preview?.blockName;
+  const content = block ? `<!-- wp:${block} {"title":"محصول نمونه","price":"۲۵۰٬۰۰۰"} /-->` : `[${sc}]`;
+  const safe = content.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  return { step: 'runPHP', code: `<?php require_once '/wordpress/wp-load.php'; $id = wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_title'=>'پیش‌نمایش Plugin Studio','post_content'=>'${safe}')); update_option('show_on_front','page'); update_option('page_on_front',$id); echo $id;` };
+}
+function landingPageFor() {
+  const st = String(S.preview?.subtype || '');
+  if (st === 'wordpress-ai-plugin' || st === 'wordpress-settings-plugin') return `/wp-admin/options-general.php?page=${S.slug}-settings`;
+  if (st === 'wordpress-admin-tool') return `/wp-admin/admin.php?page=${S.slug}-tool`;
+  if (st === 'woocommerce-order-tool') return `/wp-admin/admin.php?page=${S.slug}-orders`;
+  if (st === 'woocommerce-checkout') return '/checkout/';
+  return '/';
 }
 function blueprintInstall(bytes, name) {
   return { $schema: 'https://playground.wordpress.net/blueprint-schema.json', landingPage: '/',
@@ -37,10 +49,12 @@ function blueprintForTab() {
     for (const p of parts.slice(0, -1)) { node.files[p] = node.files[p] || { name: p, files: {} }; node = node.files[p]; }
     node.files[parts.at(-1)] = content;
   }
-  return { $schema: 'https://playground.wordpress.net/blueprint-schema.json', landingPage: '/', steps: [
-    { step: 'login', username: 'admin' },
-    { step: 'writeFiles', writeToPath: `/wordpress/wp-content/plugins/${S.slug}`, filesTree: tree },
-    { step: 'activatePlugin', pluginPath: `${S.slug}/plugin.php`, pluginName: S.project?.name || S.slug }, postStep()] };
+  const steps = [{ step: 'login', username: 'admin' }];
+  if (isWoo()) steps.push({ step: 'installPlugin', pluginData: { resource: 'wordpress.org/plugins', slug: 'woocommerce' }, options: { activate: true } });
+  steps.push({ step: 'writeFiles', writeToPath: `/wordpress/wp-content/plugins/${S.slug}`, filesTree: tree });
+  steps.push({ step: 'activatePlugin', pluginPath: `${S.slug}/plugin.php`, pluginName: S.project?.name || S.slug });
+  steps.push(postStep());
+  return { $schema: 'https://playground.wordpress.net/blueprint-schema.json', landingPage: landingPageFor(), steps };
 }
 
 function setStatus(text, badge = '') {
