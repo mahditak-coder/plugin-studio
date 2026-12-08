@@ -90,3 +90,51 @@ node -e "import('./lib/adapters/echo/adapter.js').then(async m=>{const {checkCon
 5. `node scripts/lint-templates.js && npm test` را اجرا کنید.
 
 هستهٔ Studio هیچ تغییری لازم ندارد؛ فقط Adapter و رجیستری‌ها تغییر می‌کنند.
+
+## مثال: Browser Extension Adapter
+
+`lib/adapters/browser-extension/` دومین Adapter واقعی است و ثابت می‌کند هسته به پلتفرم وابسته نیست:
+
+```
+lib/adapters/browser-extension/
+  adapter.js          # قرارداد ۱۳ متدی
+  manifest.json       # metadata و capabilities
+  subtypes.js         # ۹ subtype + تعریف مرورگرها + پیشنهاد
+  prompts/            # common.md و یک prompt برای هر subtype
+  templates/          # _shared/ و یک پوشه برای هر subtype
+  validators/         # manifest، permission، remote code، API key، userscript
+  tests/              # اجرای همهٔ بررسی‌ها
+  preview/            # استراتژی شبیه‌ساز + دستور نصب
+  packaging/          # ZIP جدا برای هر مرورگر یا فایل .user.js
+```
+
+### متدهای اختیاری فراتر از قرارداد
+
+هسته فقط در صورت وجود این متدها را صدا می‌زند و هیچ‌کدام مخصوص مرورگر نیستند:
+
+| متد | کار |
+|---|---|
+| `getSubtypes(typeId)` | subtypeهای قابل‌نمایش در Registry |
+| `getSubtype(id)` | metadata یک subtype |
+| `suggestSubtype(idea)` | پیشنهاد از متن فارسی |
+| `validateSelection({subtype,browsers})` | بررسی سازگاری قبل از Build Plan |
+| `describeBrowsers(browsers)` | تفاوت مرورگرها برای Build Plan |
+
+### ثبت Adapter
+
+تنها تغییر لازم در هسته، افزودن یک خط به نقشهٔ Adapterها در `lib/core/orchestrator.js` است:
+
+```js
+const adapters = {
+  wordpress: () => new WordPressAdapter(),
+  'browser-extension': () => new BrowserExtensionAdapter(),
+};
+```
+
+سپس نوع خروجی را در `config/project-types.json` با `adapter: "browser-extension"` ثبت کنید. هیچ منطقی از پلتفرم داخل `lib/core/` نوشته نمی‌شود.
+
+### نکات چندمرورگری
+
+- تفاوت Chrome/Edge/Firefox در `subtypes.js` (`BROWSERS`) تعریف شده و Adapter هنگام scaffold، manifest هر مرورگر را می‌سازد.
+- در `manifests/manifest.<browser>.json` نسخهٔ مخصوص هر مرورگر نگهداری می‌شود و بسته‌بندی از همان استفاده می‌کند.
+- محدودیت‌های پلتفرم (مثل پنل کناری در Firefox) در `validateSelection` و Build Plan صریح اعلام می‌شوند.

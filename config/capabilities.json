@@ -1,25 +1,407 @@
 {
   "schemaVersion": 2,
   "capabilities": [
-    { "id": "shortcode", "name": "شورتکد", "description": "ارائهٔ شورتکد قابلاستفاده در نوشته‌ها.", "icon": "code", "targets": ["wordpress-basic"], "enabled": true, "default": true },
-    { "id": "admin-menu", "name": "منوی مدیریت", "description": "صفحه یا منو در پیشخوان وردپرس.", "icon": "grid", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true },
-    { "id": "settings-api", "name": "Settings API", "description": "صفحهٔ تنظیمات با register_setting و sanitize.", "icon": "settings", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true, "default": true },
-    { "id": "rest-api", "name": "REST API", "description": "ثبت route داخلی با permission_callback.", "icon": "activity", "targets": ["wordpress-basic"], "enabled": true },
-    { "id": "external-api", "name": "API خارجی", "description": "درخواست به سرویس خارجی با timeout و مدیریت خطا.", "icon": "external", "targets": ["wordpress-basic"], "enabled": true },
-    { "id": "ai-api", "name": "هوش مصنوعی", "description": "اتصال به سرویس مدل زبانی با کلید مدیر سایت.", "icon": "zap", "targets": ["wordpress-basic"], "enabled": true },
-    { "id": "ajax", "name": "AJAX", "description": "handler امن admin-ajax با nonce.", "icon": "terminal", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true },
-    { "id": "cron", "name": "Cron", "description": "زمان‌بندی کارهای دوره‌ای با wp_schedule_event.", "icon": "clock", "targets": ["wordpress-basic"], "enabled": true },
-    { "id": "custom-post-type", "name": "نوع محتوای سفارشی", "description": "register_post_type و متاباکس.", "icon": "layers", "targets": ["wordpress-basic"], "enabled": true },
-    { "id": "custom-database-table", "name": "جدول دیتابیس سفارشی", "description": "ساخت جدول با dbDelta و پاکسازی امن.", "icon": "package", "targets": ["wordpress-basic"], "enabled": true },
-    { "id": "gutenberg-block", "name": "بلوک گوتنبرگ", "description": "block.json و register_block_type.", "icon": "grid", "targets": ["wordpress-basic"], "enabled": true },
-    { "id": "woocommerce-hooks", "name": "هوک‌های ووکامرس", "description": "بررسی فعال‌بودن ووکامرس و ثبت هوک امن.", "icon": "package", "targets": ["woocommerce-extension"], "enabled": true, "default": true },
-    { "id": "checkout-fields", "name": "فیلد checkout", "description": "افزودن فیلد به فرم پرداخت با sanitize.", "icon": "file", "targets": ["woocommerce-extension"], "enabled": true },
-    { "id": "product-fields", "name": "فیلد محصول", "description": "فیلد سفارشی محصول با capability.", "icon": "file", "targets": ["woocommerce-extension"], "enabled": true },
-    { "id": "order-meta", "name": "متادیتای سفارش", "description": "ذخیره و نمایش امن دادهٔ سفارش.", "icon": "layers", "targets": ["woocommerce-extension"], "enabled": true },
-    { "id": "coupons-discounts", "name": "کوپن و تخفیف", "description": "تخفیف سبد یا کوپن با اعتبارسنجی مبلغ.", "icon": "zap", "targets": ["woocommerce-extension"], "enabled": true },
-    { "id": "email-notifications", "name": "ایمیل و اعلان", "description": "ایمیل سفارشی ووکامرس با escape.", "icon": "send", "targets": ["woocommerce-extension"], "enabled": true },
-    { "id": "reports", "name": "گزارش", "description": "گزارش یا جدول مدیریتی از دادهٔ واقعی.", "icon": "activity", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true },
-    { "id": "security-nonce", "name": "Nonce و capability", "description": "محافظت فرم و عملیات با nonce و current_user_can.", "icon": "shield", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true, "default": true },
-    { "id": "uninstall-cleanup", "name": "پاکسازی هنگام حذف", "description": "حذف داده‌های همین افزونه در uninstall.", "icon": "trash", "targets": ["wordpress-basic", "woocommerce-extension"], "enabled": true, "default": true }
+    {
+      "id": "shortcode",
+      "name": "شورتکد",
+      "description": "ارائهٔ شورتکد قابلاستفاده در نوشته‌ها.",
+      "icon": "code",
+      "targets": [
+        "wordpress-basic"
+      ],
+      "enabled": true,
+      "default": true
+    },
+    {
+      "id": "admin-menu",
+      "name": "منوی مدیریت",
+      "description": "صفحه یا منو در پیشخوان وردپرس.",
+      "icon": "grid",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "settings-api",
+      "name": "Settings API",
+      "description": "صفحهٔ تنظیمات با register_setting و sanitize.",
+      "icon": "settings",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension"
+      ],
+      "enabled": true,
+      "default": true
+    },
+    {
+      "id": "rest-api",
+      "name": "REST API",
+      "description": "ثبت route داخلی با permission_callback.",
+      "icon": "activity",
+      "targets": [
+        "wordpress-basic"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "external-api",
+      "name": "API خارجی",
+      "description": "درخواست به سرویس خارجی با timeout و مدیریت خطا.",
+      "icon": "external",
+      "targets": [
+        "wordpress-basic"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ai-api",
+      "name": "هوش مصنوعی",
+      "description": "اتصال به سرویس مدل زبانی با کلید مدیر سایت.",
+      "icon": "zap",
+      "targets": [
+        "wordpress-basic",
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ajax",
+      "name": "AJAX",
+      "description": "handler امن admin-ajax با nonce.",
+      "icon": "terminal",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cron",
+      "name": "Cron",
+      "description": "زمان‌بندی کارهای دوره‌ای با wp_schedule_event.",
+      "icon": "clock",
+      "targets": [
+        "wordpress-basic"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "custom-post-type",
+      "name": "نوع محتوای سفارشی",
+      "description": "register_post_type و متاباکس.",
+      "icon": "layers",
+      "targets": [
+        "wordpress-basic"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "custom-database-table",
+      "name": "جدول دیتابیس سفارشی",
+      "description": "ساخت جدول با dbDelta و پاکسازی امن.",
+      "icon": "package",
+      "targets": [
+        "wordpress-basic"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "gutenberg-block",
+      "name": "بلوک گوتنبرگ",
+      "description": "block.json و register_block_type.",
+      "icon": "grid",
+      "targets": [
+        "wordpress-basic"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "woocommerce-hooks",
+      "name": "هوک‌های ووکامرس",
+      "description": "بررسی فعال‌بودن ووکامرس و ثبت هوک امن.",
+      "icon": "package",
+      "targets": [
+        "woocommerce-extension"
+      ],
+      "enabled": true,
+      "default": true
+    },
+    {
+      "id": "checkout-fields",
+      "name": "فیلد checkout",
+      "description": "افزودن فیلد به فرم پرداخت با sanitize.",
+      "icon": "file",
+      "targets": [
+        "woocommerce-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "product-fields",
+      "name": "فیلد محصول",
+      "description": "فیلد سفارشی محصول با capability.",
+      "icon": "file",
+      "targets": [
+        "woocommerce-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "order-meta",
+      "name": "متادیتای سفارش",
+      "description": "ذخیره و نمایش امن دادهٔ سفارش.",
+      "icon": "layers",
+      "targets": [
+        "woocommerce-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "coupons-discounts",
+      "name": "کوپن و تخفیف",
+      "description": "تخفیف سبد یا کوپن با اعتبارسنجی مبلغ.",
+      "icon": "zap",
+      "targets": [
+        "woocommerce-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "email-notifications",
+      "name": "ایمیل و اعلان",
+      "description": "ایمیل سفارشی ووکامرس با escape.",
+      "icon": "send",
+      "targets": [
+        "woocommerce-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "reports",
+      "name": "گزارش",
+      "description": "گزارش یا جدول مدیریتی از دادهٔ واقعی.",
+      "icon": "activity",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "security-nonce",
+      "name": "Nonce و capability",
+      "description": "محافظت فرم و عملیات با nonce و current_user_can.",
+      "icon": "shield",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension"
+      ],
+      "enabled": true,
+      "default": true
+    },
+    {
+      "id": "uninstall-cleanup",
+      "name": "پاکسازی هنگام حذف",
+      "description": "حذف داده‌های همین افزونه در uninstall.",
+      "icon": "trash",
+      "targets": [
+        "wordpress-basic",
+        "woocommerce-extension"
+      ],
+      "enabled": true,
+      "default": true
+    },
+    {
+      "id": "popup-ui",
+      "name": "Popup UI",
+      "description": "رابط پنجرهٔ popup.",
+      "icon": "grid",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "content-script",
+      "name": "Content Script",
+      "description": "تزریق اسکریپت به صفحهٔ هدف.",
+      "icon": "code",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "background-service-worker",
+      "name": "Background Worker",
+      "description": "service worker و رویدادهای پس‌زمینه.",
+      "icon": "activity",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "context-menu",
+      "name": "Context Menu",
+      "description": "گزینه در منوی راست‌کلیک.",
+      "icon": "menu",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "options-page",
+      "name": "Options Page",
+      "description": "صفحهٔ تنظیمات افزونه.",
+      "icon": "settings",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "side-panel",
+      "name": "Side Panel",
+      "description": "پنل کناری Chrome/Edge.",
+      "icon": "layers",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "devtools-panel",
+      "name": "DevTools Panel",
+      "description": "پنل داخل ابزار توسعه‌دهنده.",
+      "icon": "terminal",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "storage-local",
+      "name": "Storage Local",
+      "description": "ذخیرهٔ محلی مرورگر.",
+      "icon": "package",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "storage-sync",
+      "name": "Storage Sync",
+      "description": "ذخیرهٔ همگام بین دستگاه‌ها.",
+      "icon": "refresh",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "tabs-api",
+      "name": "Tabs API",
+      "description": "دسترسی به تب‌ها.",
+      "icon": "folder",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "scripting-api",
+      "name": "Scripting API",
+      "description": "تزریق برنامه‌ای اسکریپت.",
+      "icon": "code",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "host-permissions",
+      "name": "Host Permissions",
+      "description": "دسترسی محدود به دامنه.",
+      "icon": "shield",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "declarative-net-request",
+      "name": "Declarative Net Request",
+      "description": "مسدودسازی اعلانی درخواست‌ها.",
+      "icon": "shield",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "commands-shortcuts",
+      "name": "Keyboard Commands",
+      "description": "میان‌بر صفحه‌کلید.",
+      "icon": "zap",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "omnibox",
+      "name": "Omnibox",
+      "description": "کلیدواژه در نوار آدرس.",
+      "icon": "search",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications",
+      "description": "اعلان مرورگر.",
+      "icon": "send",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "i18n-locales",
+      "name": "i18n Locales",
+      "description": "ترجمهٔ چندزبانه.",
+      "icon": "layers",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "offscreen-document",
+      "name": "Offscreen Document",
+      "description": "اجرای DOM در پنجرهٔ مخفی.",
+      "icon": "file",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "userscript-metadata",
+      "name": "Userscript Metadata",
+      "description": "metadata block برای Tampermonkey.",
+      "icon": "code",
+      "targets": [
+        "browser-extension"
+      ],
+      "enabled": true
+    }
   ]
 }

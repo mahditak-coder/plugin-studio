@@ -105,3 +105,9 @@
   #activity-card.mobile-open { position: fixed; inset: auto 0 0 0; z-index: var(--z-drawer); border-radius: var(--r-xl) var(--r-xl) 0 0; max-height: 70vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
   .composer { bottom: calc(var(--bottom-h) + env(safe-area-inset-bottom) + 8px); }
 }
+
+/* شبیه‌ساز افزونهٔ مرورگر */
+.sim-grid { display: grid; gap: var(--space-3); grid-template-columns: 1fr; margin-top: 8px; }
+.sim-stage { display: flex; justify-content: center; background: #0B0F17; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r-md); overflow: auto; min-height: 320px; }
+.sim-stage iframe { border: 0; background: #fff; border-radius: var(--r-sm); max-width: 100%; }
+@media (min-width: 900px) { .sim-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }

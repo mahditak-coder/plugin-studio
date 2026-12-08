@@ -2,6 +2,10 @@
 import { S, $, esc, icon, api, fmtBytes, fmtTime } from './core.js';
 import { toast, confirmDialog, statusBadge, modal } from './ui.js';
 
+function isBrowserProject() {
+  return S.manifest?.target === 'browser-extension';
+}
+
 function bytesToBlob(b64) {
   const bin = atob(b64), arr = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
@@ -9,6 +13,18 @@ function bytesToBlob(b64) {
 }
 
 export function render() {
+  const arts = S.zipArtifacts || [];
+  if (arts.length) {
+    $('zip-meta').innerHTML = arts.map((a, i) => `
+      <div class="kv"><span class="k">${esc(a.browser)} · ${esc(a.fileName)}</span><span class="v">${fmtBytes(a.bytes)}</span></div>
+      <div class="kv"><span class="k">SHA-256</span><span class="v hash">${esc(a.sha256)}</span></div>
+      <button class="btn btn-sm" data-art="${i}" style="margin:6px 0 12px">${icon('download')}دانلود ${esc(a.browser)}</button>`).join('');
+    $('zip-meta').querySelectorAll('[data-art]').forEach((b) => b.addEventListener('click', () => downloadArtifact(arts[Number(b.dataset.art)])));
+    $('zip-build').disabled = !S.project;
+    $('zip-download').disabled = true;
+    $('zip-hint').textContent = 'برای هر مرورگر یک خروجی جدا ساخته شد. ZIPها پوشهٔ ریشه با slug دارند و فایلهای داخلی استودیو در آنها نیست.';
+    return renderGh();
+  }
   const z = S.zip;
   $('zip-meta').innerHTML = z ? `
     <div class="kv"><span class="k">نام فایل</span><span class="v">${esc(z.fileName)}</span></div>
@@ -38,6 +54,12 @@ export async function buildZip() {
   if (!S.slug) return;
   const btn = $('zip-build'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>در حال ساخت…';
   try {
+    if (isBrowserProject()) {
+      const d = await api(`/api/zip/${encodeURIComponent(S.slug)}?meta=1`);
+      S.zipArtifacts = d.artifacts || [];
+      toast(`${S.zipArtifacts.length} خروجی ساخته شد`, 'success');
+      return;
+    }
     const d = await api('/api/preview/prepare', { method: 'POST', body: { slug: S.slug } });
     S.zip = { fileName: d.fileName, bytes: d.bytes, sha256: d.sha256, builtAt: d.builtAt, base64: d.zipBase64 };
     toast('ZIP ساخته شد', 'success');
@@ -50,6 +72,18 @@ export function downloadZip() {
   const url = URL.createObjectURL(bytesToBlob(S.zip.base64));
   const a = document.createElement('a'); a.href = url; a.download = S.zip.fileName; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+export async function downloadArtifact(a) {
+  try {
+    const q = a.browser === 'userscript' ? '' : `?browser=${encodeURIComponent(a.browser)}`;
+    const r = await fetch(`/api/zip/${encodeURIComponent(S.slug)}${q}`);
+    if (!r.ok) throw new Error((await r.text()).slice(0, 400));
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const el = document.createElement('a'); el.href = url; el.download = a.fileName; el.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (e) { toast(e.message, 'error'); }
 }
 
 export async function prepareGh() {

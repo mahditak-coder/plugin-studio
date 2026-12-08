@@ -2,7 +2,7 @@
 import { S, $, esc, icon, api } from './core.js';
 import { openDrawer, toast } from './ui.js';
 
-const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, caps: [], plan: null, project: null, suggestion: null };
+const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, browsers: ['chrome'], caps: [], plan: null, project: null, suggestion: null };
 const TITLES = ['ایده', 'پلتفرم', 'نوع افزونه', 'قابلیتها', 'Build Plan', 'تولید'];
 let root = null;
 
@@ -38,19 +38,23 @@ function body() {
   const t = type();
   if (state.step === 1) return `
     <label class="field"><span>ایدهٔ خود را به فارسی بنویسید</span><textarea class="textarea" id="w-idea" rows="5" placeholder="مثلاً افزونهای بساز که با شورتکد متن سلام را نمایش دهد">${esc(state.idea)}</textarea></label>
-    <p class="hint" id="w-suggest">${state.suggestion ? `پیشنهاد: ${esc(state.suggestion.typeId || 'هیچ')} (اعتماد ${Math.round((state.suggestion.confidence || 0) * 100)}%) — در مرحلهٔ بعد قابل تغییر است.` : 'پس از نوشتن ایده، نوع مناسب پیشنهاد میشود.'}</p>`;
+    <p class="hint" id="w-suggest">${state.suggestion ? (state.suggestion.ambiguous ? 'پیشنهاد مبهم: ' + esc(state.suggestion.reason || '') + ' در مرحلهٔ بعد پلتفرم را انتخاب کنید.' : 'پیشنهاد: ' + esc(state.suggestion.subtypeName || state.suggestion.typeId || 'هیچ') + ' (اعتماد ' + Math.round((state.suggestion.confidence || 0) * 100) + '%) — در مرحلهٔ بعد قابل تغییر است.') : 'پس از نوشتن ایده، نوع مناسب پیشنهاد می‌شود.'}</p>`;
   if (state.step === 2) return `<div class="grid">${state.types.map((x) => `
     <button class="suggestion" data-type="${esc(x.id)}" ${x.enabled === false ? 'disabled' : ''}>
       ${icon(x.icon || 'package')}<span><strong>${esc(x.name)}</strong><span>${esc(x.description)}${x.enabled === false ? ' · بهزودی' : ''}</span></span></button>`).join('')}</div>`;
   if (state.step === 3) return `<div class="grid">${(t?.subtypes || []).map((s) => `
     <button class="suggestion" data-sub="${esc(s.id)}" ${s.enabled === false ? 'disabled' : ''}>
-      ${icon('layers')}<span><strong>${esc(s.name || s.id)}</strong><span>${esc(s.description || (s.enabled === false ? 'به‌زودی' : 'زیرنوع فعال'))}${s.dependencies?.length ? ' · نیازمند: ' + esc(s.dependencies.join('، ')) : ''}</span></span></button>`).join('')}</div>`;
+      ${icon('layers')}<span><strong>${esc(s.name || s.id)}</strong><span>${esc(s.description || (s.enabled === false ? 'به‌زودی' : 'زیرنوع فعال'))}${s.dependencies?.length ? ' · نیازمند: ' + esc(s.dependencies.join('، ')) : ''}</span></span></button>`).join('')}</div>${browserSection()}`;
   if (state.step === 4) return `<div class="grid" id="w-caps">در حال بارگیری قابلیت‌ها…</div>`;
   if (state.step === 5) {
     const p = state.plan || {};
     return `<p class="hint">Build Plan ذخیره شد. با «بازگشت» می‌توانید ایده یا قابلیت‌ها را ویرایش کنید.</p>
       <div class="kv"><span class="k">نوع</span><span class="v">${esc(p.subtypeName || p.subtype || '—')}</span></div>
       <div class="kv"><span class="k">خانواده</span><span class="v">${esc(p.family || '—')}</span></div>
+      <div class="kv"><span class="k">مرورگرها</span><span class="v">${esc((p.browsers || []).join(', ') || '—')}</span></div>
+      <div class="kv"><span class="k">permissionها</span><span class="v">${esc((p.permissions || []).map((x) => x.name || x).join(', ') || '—')}</span></div>
+      ${p.previewLimitations ? `<div class="why">محدودیت پیش‌نمایش: ${esc(p.previewLimitations)}</div>` : ''}
+      ${(p.selectionWarnings || []).map((w) => `<div class="why">${esc(w)}</div>`).join('')}
       <div class="kv"><span class="k">دلیل پیشنهاد</span><span class="v">${esc(p.suggestion?.reason || 'انتخاب دستی')}</span></div>
       <div class="kv"><span class="k">وابستگی‌ها</span><span class="v">${esc((p.dependencies || []).join('، ') || 'ندارد')}</span></div>
       <div class="kv"><span class="k">پیش‌نمایش</span><span class="v">${esc(p.previewMethod || '—')}</span></div>
@@ -60,6 +64,20 @@ function body() {
       <details><summary class="hint" style="cursor:pointer">نمایش کامل JSON</summary><pre class="log-box">${esc(JSON.stringify(p, null, 2))}</pre></details>`;
   }
   return `<p class="hint">پس از تأیید، یک job واقعی با ردیابی وضعیت و لاگ آغاز میشود.</p><div id="w-run" class="status">آمادهٔ تولید</div>`;
+}
+
+function browserSection() {
+  if (state.typeId !== 'browser-extension' || !state.subtype) return '';
+  const st = type()?.subtypes?.find((x) => x.id === state.subtype);
+  const warn = st?.id === 'browser-side-panel' && state.browsers.includes('firefox')
+    ? '<p class="why">پنل کناری در Firefox پشتیبانی نمی‌شود؛ اگر فقط Firefox انتخاب شود، Build Plan BLOCKED می‌شود.</p>' : '';
+  const list = [['chrome', 'Chrome'], ['edge', 'Edge'], ['firefox', 'Firefox']];
+  return `<div class="card" style="margin-top:12px">
+    <div class="card-title" style="margin-bottom:8px">مرورگر هدف (چند انتخابی)</div>
+    <div class="grid grid-2">${list.map(([id, name]) => `<label class="suggestion"><input type="checkbox" data-browser value="${id}" ${state.browsers.includes(id) ? 'checked' : ''}> <span><strong>${name}</strong><span>${id === 'firefox' ? 'MV3 با background.scripts و gecko.id' : 'MV3 با service worker'}</span></span></label>`).join('')}</div>
+    ${warn}
+    <p class="hint">برای هر مرورگر انتخاب‌شده، هنگام بسته‌بندی یک فایل ZIP جدا ساخته می‌شود.</p>
+  </div>`;
 }
 
 function actions() {
@@ -81,8 +99,13 @@ function render() {
   root.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => {
     state.typeId = b.dataset.type; state.subtype = null; state.step = 3; render();
   }));
+  root.querySelectorAll('[data-browser]').forEach((b) => b.addEventListener('change', () => {
+    state.browsers = [...root.querySelectorAll('[data-browser]:checked')].map((x) => x.value);
+    render();
+  }));
   root.querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => {
-    state.subtype = b.dataset.sub; state.step = 4; render(); loadCaps();
+    state.subtype = b.dataset.sub;
+    if (state.typeId === 'browser-extension') { render(); } else { state.step = 4; render(); loadCaps(); }
   }));
   root.querySelectorAll('[data-cap]').forEach((b) => b.addEventListener('change', () => {
     state.caps = [...root.querySelectorAll('[data-cap]:checked')].map((x) => x.value);
@@ -109,15 +132,16 @@ async function next() {
   if (state.step === 1 && !state.idea.trim()) return toast('ایده را بنویسید', 'error');
   if (state.step === 2 && !state.typeId) return toast('یک پلتفرم انتخاب کنید', 'error');
   if (state.step === 3 && !state.subtype) return toast('یک نوع انتخاب کنید', 'error');
+  if (state.step === 3 && state.typeId === 'browser-extension' && !state.browsers.length) return toast('حداقل یک مرورگر هدف انتخاب کنید', 'error');
   if (state.step === 4) {
     try {
       const slug = safeSlug();
-      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', target: state.typeId, subtype: state.subtype } });
+      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', target: state.typeId, subtype: state.subtype, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       state.project = created.project;
-      const d = await api(`/api/projects/${slug}/plan`, { method: 'POST', body: { idea: state.idea, typeId: state.typeId, subtype: state.subtype, capabilities: state.caps, language: 'fa' } });
+      const d = await api(`/api/projects/${slug}/plan`, { method: 'POST', body: { idea: state.idea, typeId: state.typeId, subtype: state.subtype, capabilities: state.caps, language: 'fa', ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       if (!d.ok) throw new Error(d.message);
       state.plan = d.artifacts?.[0] || null;
-      await api(`/api/projects/${slug}/manifest`, { method: 'PATCH', body: { capabilities: state.caps, subtype: state.subtype } });
+      await api(`/api/projects/${slug}/manifest`, { method: 'PATCH', body: { capabilities: state.caps, subtype: state.subtype, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       await import('./projects.js').then((p) => p.load());
     } catch (e) { return toast(e.message, 'error'); }
   }

@@ -1,0 +1,11 @@
+{
+  "id": "browser-extension",
+  "name": "Browser Extension Adapter",
+  "version": "1.0.0",
+  "type": "browser-extension",
+  "description": "ساخت، اعتبارسنجی، تست، شبیه‌سازی و بسته‌بندی افزونهٔ مرورگر برای Chrome، Edge و Firefox.",
+  "capabilities": ["popup-ui", "content-script", "background-service-worker", "context-menu", "options-page", "side-panel", "devtools-panel", "storage-local", "storage-sync", "tabs-api", "scripting-api", "host-permissions", "declarative-net-request", "commands-shortcuts", "omnibox", "notifications", "i18n-locales", "offscreen-document", "userscript-metadata", "ai-api"],
+  "previewProvider": "extension-simulator",
+  "testProvider": "browser-manifest-tests",
+  "packageFormats": ["zip", "user-js"]
+}

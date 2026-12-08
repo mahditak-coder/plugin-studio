@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "{{NAME}}",
+  "version": "1.0.0",
+  "description": "تزریق اسکریپت به صفحات هدف و پنهان‌کردن عناصر مزاحم.",
+  "icons": { "16": "assets/icon-16.png", "48": "assets/icon-48.png", "128": "assets/icon-128.png" },
+  "permissions": ["storage"],
+  "host_permissions": ["https://example.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://example.com/*"],
+      "js": ["src/polyfill.js", "src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

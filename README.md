@@ -104,7 +104,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 ```
 
 - `studio.project.json` هر پروژه با `schemaVersion: 1` ساخته میشود. پروژههای قدیمی بهطور خودکار مهاجرت میشوند و `project.json` آنها دستنخورده باقی میماند.
-- Type Registry فقط انواع دارای Adapter و `enabled: true` را در رابط نشان می‌دهد؛ در فاز ۳ WordPress و WooCommerce فعال‌اند و افزونهٔ مرورگر در نقشهٔ راه است.
+- Type Registry فقط انواع دارای Adapter و `enabled: true` را در رابط نشان می‌دهد؛ WordPress، WooCommerce و افزونهٔ مرورگر فعال‌اند.
 - ماشین وضعیت چرخهٔ `DRAFT → … → READY → PUBLISHED` و وضعیتهای جانبی `FAILED/BLOCKED/CANCELLED/NEEDS_APPROVAL` را اعمال میکند و انتقال نامعتبر را رد میکند.
 - هر عملیات تغییردهنده یک Job ثبتشده در `jobs.json` است و همزمان فقط یک Job در هر پروژه مجاز است.
 - Build Plan از رجیستریها و Adapter ساخته، ذخیره و پیش از تولید توسط کاربر تأیید میشود. Wizard ساخت از `/api/project-types` و `/api/capabilities` میخواند و چیزی را hardcode نمیکند.
@@ -114,7 +114,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 
 `GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
 
-last `npm test`: **79 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۳، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
+last `npm test`: **151 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۴: WordPress، WooCommerce، مرورگر، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
 
 ## فاز ۳ — خانوادهٔ WordPress و WooCommerce
 
@@ -181,6 +181,63 @@ last `npm test`: **79 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا �
 3. prompt را در `prompts/<id>.md` بنویس.
 4. id را در `config/project-types.json` در subtypeهای خانوادهٔ مربوط ثبت کن.
 5. `node scripts/lint-templates.js` و `npm test` را اجرا کن.
+
+
+## فاز ۴ — خانوادهٔ افزونهٔ مرورگر
+
+دومین Adapter واقعی: `lib/adapters/browser-extension/` با همان قرارداد ۱۳ متدی و ساختار نتیجهٔ استاندارد. هیچ منطق مرورگری در `lib/core/` نوشته نشده است.
+
+### subtypeهای فعال (۹ مورد)
+
+| subtype | کار |
+|---|---|
+| `browser-popup-basic` | پنجرهٔ popup با storage |
+| `browser-content-script` | تزریق اسکریپت و تغییر صفحهٔ هدف |
+| `browser-background-worker` | service worker و رویدادها |
+| `browser-context-menu` | منوی راست‌کلیک و ذخیرهٔ لینک |
+| `browser-options-page` | صفحهٔ تنظیمات با storage.local/sync |
+| `browser-side-panel` | پنل کناری Chrome/Edge |
+| `browser-devtools-panel` | پنل DevTools |
+| `browser-ai-assistant` | خلاصه‌سازی متن انتخاب‌شده با AI |
+| `userscript-basic` | اسکریپت Tampermonkey/Violentmonkey |
+
+مرورگر هدف یک گزینهٔ پروژه است، نه subtype: **chrome، edge، firefox** و می‌توان چند مورد را انتخاب کرد. هنگام بسته‌بندی برای هر مرورگر یک ZIP جدا با نام `<slug>-<browser>-1.0.0.zip` ساخته می‌شود؛ userscript خروجی تک‌فایل `.user.js` دارد.
+
+### تفاوت Chrome، Edge و Firefox
+
+| مورد | Chrome / Edge | Firefox |
+|---|---|---|
+| Manifest | V3 | V3 |
+| Background | `service_worker` | `scripts` |
+| شناسه | — | `browser_specific_settings.gecko.id` |
+| نصب | `chrome://extensions` / `edge://extensions` → Developer mode → Load unpacked | `about:debugging#/runtime/this-firefox` → Load Temporary Add-on |
+
+پنل کناری در Firefox پشتیبانی نمی‌شود؛ اگر فقط Firefox انتخاب شود Build Plan **BLOCKED** می‌شود و در حالت ترکیبی هشدار صریح نمایش داده می‌شود. کد از polyfill سبک (`src/polyfill.js`) استفاده می‌کند تا `chrome` و `browser` هر دو کار کنند.
+
+### روش نصب دستی
+
+- Chrome: `chrome://extensions` → Developer mode → **Load unpacked** → پوشهٔ افزونه.
+- Edge: `edge://extensions` → Developer mode → **Load unpacked**.
+- Firefox: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → `manifest.json`.
+- Userscript: در Tampermonkey/Violentmonkey فایل `.user.js` را نصب کنید.
+
+### شبیه‌ساز و محدودیت‌ها
+
+صفحهٔ پیش‌نمایش یک **شبیه‌ساز داخلی** است: popup/options در iframe با اندازهٔ واقعی، shim حافظه‌ای برای `chrome.storage/tabs/runtime/contextMenus` و لاگ واقعی فراخوانی APIها. در UI صریح نوشته شده: «شبیه‌سازی داخلی، معادل نصب واقعی در مرورگر نیست». پنل کناری، DevTools و userscript در شبیه‌ساز اجرا نمی‌شوند و وضعیت آن‌ها **BLOCKED** با ذکر علت است. موفقیت بصری ادعا نمی‌شود.
+
+### امنیت کلید API در افزونهٔ مرورگر
+
+- کلید فقط در صفحهٔ تنظیمات و در `storage.local` ذخیره می‌شود و در UI ماسک است.
+- content script هرگز به کلید یا storage دسترسی ندارد؛ درخواست شبکه فقط از background با `fetch`، timeout، مدیریت ۴۲۹ و خطا انجام می‌شود.
+- هشدار در README افزونه: storage مرورگر رمزنگاری نشده است.
+
+### حداقل‌های امنیتی قالب‌ها
+
+manifest معتبر MV3، آیکون‌های PNG تولیدشدهٔ محلی (۱۶/۴۸/۱۲۸)، permission حداقلی، بدون `eval`/کد از راه دور/CDN، CSP سازگار MV3، پاک‌سازی listenerها، و بررسی وجود WooCommerce برای افزونه‌های وردپرس.
+
+### تغییر هستهٔ Studio
+
+فقط **۳۳ خط** در `lib/core/orchestrator.js` تغییر کرد (۲۵ افزوده، ۸ حذف) و دلیل آن ثبت Adapter جدید و عبور داده‌های عمومی (برنامهٔ ساخت، مرورگرها، permissionها) بود؛ هیچ شرطی مخصوص مرورگر در هسته وجود ندارد. این تأیید می‌کند معماری فاز ۲ برای پلتفرم دوم کافی بوده است.
 
 
 ## اتصال واقعی به OpenCode
@@ -299,7 +356,7 @@ opencode --version
 opencode models
 ```
 
-آخرین اجرای `npm test`: **۱۳ Pass / 0 Fail**.
+آخرین اجرای `npm test`: **151 Pass / 0 Fail**.
 
 **BLOCKED در محیط ساخت:** اجرای مرورگر واقعی، گرفتن screenshot و اندازهگیری دقیق عرض ۳۶۰/۳۹۰/۷۶۸/۱۰۲۴/۱۴۴۰ پیکسل در این محیط Termux میسر نبود. رابط از طریق HTTP و تمام endpointها تست شد، اما بازطراحی بصری در مرورگر گوشی باید توسط کاربر تأیید شود؛ هیچ نتیجهٔ ساختگیای مبنی بر موفقیت بصری ثبت نشده است.
 

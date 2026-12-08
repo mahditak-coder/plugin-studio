@@ -1,6 +1,7 @@
 // پیشنمایش با کلاینت رسمی Playground، قاب مرورگر و اعتبارسنجی پیامها.
 import { S, $, esc, icon, api, fmtTime } from './core.js';
 import { toast, statusBadge } from './ui.js';
+import { mountSimulator, unmountSimulator } from './simulator.js';
 
 const ORIGIN = 'https://playground.wordpress.net';
 let client = null, iframe = null;
@@ -127,17 +128,20 @@ export async function refresh() {
     setStatus('در حال ساخت ZIP موقت از سورس فعلی…');
     const d = await api('/api/preview/prepare', { method: 'POST', body: { slug: S.slug } });
     S.preview = d; render();
+    if (d.family === 'browser') return; // شبیه‌ساز در render سوار می‌شود
     await start(base64ToBytes(d.zipBase64), d.fileName);
   } catch (e) { setStatus(`خطا: ${e.message}`, statusBadge('FAIL', 'خطا')); toast(e.message, 'error'); }
 }
 
 export function reset() {
   if (!S.preview) return;
+  if (S.preview.family === 'browser') { mountedKey = null; render(); toast('محیط آزمایشی بازنشانی شد'); return; }
   $('preview-frame-host').innerHTML = ''; iframe = null; client = null;
   S.previewResult = null; render(); refresh();
 }
 export function openTab() {
   if (!S.preview) return;
+  if (S.preview.family === 'browser') { toast('تب جدا برای افزونهٔ مرورگر معنا ندارد؛ نصب واقعی در مرورگر لازم است', 'error'); return; }
   window.open(`${ORIGIN}/?blueprint=${b64url(blueprintForTab())}`, '_blank', 'noopener');
   toast('پیشنمایش در تب جدا باز شد');
 }

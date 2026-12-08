@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><title>{{NAME}}</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header class="head"><span class="mark">P</span><strong>{{NAME}}</strong></header>
+  <main>
+    <p class="hint">یادداشت کوتاه خود را ذخیره کنید.</p>
+    <label for="note">یادداشت</label>
+    <input id="note" maxlength="120" placeholder="مثلاً بررسی سفارش‌ها">
+    <div class="row"><button id="save">ذخیره</button><button id="clear" class="ghost">پاک</button></div>
+    <p id="status" role="status"></p>
+    <footer id="count" class="hint"></footer>
+  </main>
+  <script src="src/polyfill.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

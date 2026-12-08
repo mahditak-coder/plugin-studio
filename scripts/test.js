@@ -1,7 +1,8 @@
 // تست واقعی فاز ۱ و ۲: تمام endpointها، معماری Adapter، مهاجرت و پایداری بعد ازrestart.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const PORT = 3107;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -32,7 +33,30 @@ async function startServer() {
   throw new Error('سرور در ۱۲ ثانیه آماده نشد');
 }
 
+// تست دائمی: هیچ کاراکتر هانگول/چینی/ژاپنی/سیریلیک/ارمنی در فایل‌های پروژه نباشد.
+function scanBadChars() {
+  const bad = /[\u0400-\u04FF\u0530-\u058F\u1100-\u11FF\u3000-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+  const skip = new Set(['node_modules', '.git', 'workspace']);
+  const hits = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (skip.has(e.name)) continue;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (/\.(js|json|md|html|css|php|txt)$/.test(e.name) && e.name !== 'package-lock.json') {
+        fs.readFileSync(full, 'utf8').split('\n').forEach((line, i) => {
+          if (bad.test(line)) hits.push(`${path.relative(process.cwd(), full)}:${i + 1}`);
+        });
+      }
+    }
+  };
+  walk(process.cwd());
+  return hits;
+}
+
 async function main() {
+  const badChars = scanBadChars();
+  ok('بدون کاراکتر هانگول/چینی/ژاپنی/سیریلیک/ارمنی در فایل‌ها', badChars.length === 0, badChars.slice(0, 8).join(', '));
   const sm = await import('../lib/core/state-machine.js');
   const jobm = await import('../lib/core/job-manager.js');
   const echo = await import('../lib/adapters/echo/adapter.js');
@@ -162,6 +186,71 @@ async function main() {
         await call(`/api/projects/${sslug}`, 'DELETE', { confirm: true });
       }
     }
+    // ── فاز ۴: خانوادهٔ افزونهٔ مرورگر ──
+    const browserType = family.data.types.find((t) => t.id === 'browser-extension');
+    ok('خانوادهٔ مرورگر فعال است', browserType?.enabled === true && browserType.adapter === 'browser-extension' && browserType.subtypes.length === 9);
+    const browserCases = [
+      ['افزونه‌ای برای مرورگر بساز که متن انتخاب‌شده را با هوش مصنوعی خلاصه کند.', 'browser-ai-assistant'],
+      ['افزونه‌ای بساز که با راست‌کلیک، لینک صفحه را در یک فهرست ذخیره کند.', 'browser-context-menu'],
+      ['افزونه‌ای بساز که در سایت مشخصی عناصر مزاحم را پنهان کند.', 'browser-content-script'],
+      ['یک popup بساز که تعداد تب‌های باز را نشان بدهد و با یک کلیک تب‌های تکراری را ببندد.', 'browser-popup-basic'],
+      ['یک یوزراسکریپت بساز که به هر بلاک کد دکمهٔ کپی اضافه کند.', 'userscript-basic'],
+    ];
+    for (const [idea, expected] of browserCases) {
+      const s = await call('/api/project-types/suggest?idea=' + encodeURIComponent(idea));
+      ok(`پیشنهاد مرورگر برای «${idea.slice(0, 24)}…»`, s.data.subtypeId === expected, `${s.data.subtypeId} (انتظار: ${expected})`);
+    }
+
+    const amb = await call('/api/project-types/suggest?idea=' + encodeURIComponent('افزونه بساز که با شورتکد و راست‌کلیک کار کند'));
+    ok('ایدهٔ مبهم بین دو پلتفرم حدس زده نمی‌شود', amb.data?.ambiguous === true && amb.data.typeId === null, amb.data?.reason);
+
+    const BrowserAdapter = (await import('../lib/adapters/browser-extension/adapter.js')).default;
+    const brAdapter = new BrowserAdapter();
+    for (const st of browserType.subtypes) {
+      const bslug = `brw-${st.id}`.slice(0, 50);
+      const browsers = st.id === 'browser-side-panel' ? ['chrome'] : ['chrome', 'firefox'];
+      const c = await call('/api/projects/create', 'POST', { slug: bslug, name: `آزمون ${st.name}`, target: 'browser-extension', subtype: st.id, browsers });
+      const files = c.data.files || [];
+      const expectManifest = st.id !== 'userscript-basic';
+      ok(`scaffold ${st.id}`, c.status === 200 && (!expectManifest || (files.includes('manifest.json') && files.includes('assets/icon-128.png') && browsers.every((b) => files.includes(`manifests/manifest.${b}.json`)))), `${files.length} فایل`);
+      const t = await brAdapter.test({ slug: bslug, subtype: st.id, browsers });
+      ok(`validator و تست ${st.id}`, t.ok === true, t.message);
+      if (st.id === 'userscript-basic') {
+        const meta = await call(`/api/zip/${bslug}?meta=1`);
+        const art = meta.data.artifacts?.[0];
+        const r = await fetch(`${BASE}/api/zip/${bslug}`, { headers: { Cookie: cookie } });
+        const text = await r.text();
+        ok('بسته‌بندی و دانلود .user.js', r.ok && art?.fileName.endsWith('.user.js') && text.startsWith('// ==UserScript==') && crypto.createHash('sha256').update(text).digest('hex') === art.sha256, art?.fileName);
+      } else {
+        const meta = await call(`/api/zip/${bslug}?meta=1`);
+        const arts = meta.data.artifacts || [];
+        ok(`بسته‌بندی جدا برای هر مرورگر ${st.id}`, arts.length === browsers.length && browsers.every((b) => arts.some((a) => a.browser === b && a.fileName.includes(b))), arts.map((a) => a.fileName).join(', '));
+        for (const art of arts) {
+          const r = await fetch(`${BASE}/api/zip/${bslug}?browser=${art.browser}`, { headers: { Cookie: cookie } });
+          const buf = Buffer.from(await r.arrayBuffer());
+          const hash = crypto.createHash('sha256').update(buf).digest('hex');
+          const tmp = path.join(process.cwd(), 'workspace', 'tmp', `${bslug}-${art.browser}.zip`);
+          fs.writeFileSync(tmp, buf);
+          const listing = spawnSync('unzip', ['-l', tmp], { encoding: 'utf8' });
+          fs.rmSync(tmp, { force: true });
+          ok(`دانلود ${st.id} ${art.browser} + SHA`, r.ok && buf.subarray(0, 2).toString() === 'PK' && hash === art.sha256, `${buf.length} بایت`);
+          ok(`ریشهٔ ZIP ${st.id} ${art.browser}`, listing.status === 0 && listing.stdout.includes(`${bslug}/manifest.json`), 'manifest در ریشه');
+        }
+      }
+      const primary = path.join(process.cwd(), 'workspace', 'projects', bslug, 'manifest.json');
+      if (st.id !== 'userscript-basic' && browsers.includes('firefox')) {
+        const ff = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'workspace', 'projects', bslug, 'manifests', 'manifest.firefox.json'), 'utf8'));
+        ok(`Firefox gecko.id برای ${st.id}`, !!ff.browser_specific_settings?.gecko?.id && !ff.background?.service_worker, ff.browser_specific_settings?.gecko?.id || 'ندارد');
+      }
+      await call(`/api/projects/${bslug}`, 'DELETE', { confirm: true });
+    }
+
+    const spSlug = 'brw-sidepanel-block';
+    await call('/api/projects/create', 'POST', { slug: spSlug, name: 'پنل کناری', target: 'browser-extension', subtype: 'browser-side-panel', browsers: ['firefox'] });
+    const spPlan = await call(`/api/projects/${spSlug}/plan`, 'POST', { idea: 'پنل کناری', typeId: 'browser-extension', subtype: 'browser-side-panel', capabilities: ['side-panel'], browsers: ['firefox'] });
+    ok('پنل کناری فقط با Firefox مسدود می‌شود', spPlan.data?.status === 'BLOCKED', spPlan.data?.message);
+    await call(`/api/projects/${spSlug}`, 'DELETE', { confirm: true });
+
     // ZIP و SHA برای یک subtype ووکامرس
     await call('/api/projects/create', 'POST', { slug: 'fam-zip-check', name: 'آزمون ZIP', target: 'woocommerce-extension', subtype: 'woocommerce-discount' });
     const wooZip = await call('/api/preview/prepare', 'POST', { slug: 'fam-zip-check' });
