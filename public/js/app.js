@@ -9,7 +9,7 @@ import * as files from './files.js';
 import * as preview from './preview.js';
 import * as tests from './tests.js';
 import * as output from './output.js';
-import { renderInfo } from './info.js';
+import { renderInfo, renderProduct } from './info.js';
 import { initWizard } from './wizard.js';
 
 function renderAll() {
@@ -49,7 +49,7 @@ async function boot() {
   });
 
   window.addEventListener('ps-go', (e) => setPage(e.detail));
-  window.addEventListener('ps-data', renderAll);
+  window.addEventListener('ps-data', () => { renderAll(); renderProduct(); });
   window.addEventListener('ps-health', () => { build.render(); renderInfo(); renderHealth(); });
   window.addEventListener('ps-page', (e) => {
     if (e.detail.id === 'build') build.render();
@@ -58,6 +58,7 @@ async function boot() {
     if (e.detail.id === 'tests') tests.render();
     if (e.detail.id === 'output') output.render();
     if (['settings', 'services', 'about'].includes(e.detail.id)) renderInfo();
+    if (e.detail.id === 'product') renderProduct();
   });
   window.addEventListener('ps-project', () => renderAll());
   window.addEventListener('ps-event', async (d) => {

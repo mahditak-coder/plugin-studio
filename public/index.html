@@ -62,6 +62,7 @@
         <span class="hint" id="import-hint"></span>
       </div>
       <div class="stat-row" id="project-stats"></div>
+      <div class="row" style="margin-bottom:16px"><input class="input" id="project-search" placeholder="جست‌وجوی پروژه…" style="max-width:260px"><select class="select" id="project-filter" style="max-width:200px"><option value="">همهٔ خانواده‌ها</option></select></div>
       <div class="grid grid-2" id="project-grid"></div>
     </section>
 
@@ -136,7 +137,14 @@
         <div class="card" id="zip-card"><div class="card-head"><h3 class="card-title">بستهٔ ZIP</h3><span class="badge badge-brand">WordPress</span></div><div id="zip-meta"></div><div class="row" style="margin-top:16px"><button id="zip-build" class="btn"></button><button id="zip-download" class="btn btn-primary" disabled></button></div><p class="hint" id="zip-hint"></p></div>
         <div class="card" id="gh-card"><div class="card-head"><h3 class="card-title">GitHub</h3><span id="gh-auth"></span></div><div id="gh-meta"></div><div class="row" style="margin-top:16px"><button id="gh-prepare" class="btn"></button><button id="gh-push" class="btn btn-danger" disabled></button></div><p class="hint" id="gh-hint"></p></div>
       </div>
+      <div class="card" id="release-card" style="margin-top:16px"><div class="card-head"><h3 class="card-title">بستهٔ عرضه</h3><span class="badge badge-brand">Marketplace / Freelance</span></div>
+        <div id="release-meta"><p class="hint">ZIP نصب + راهنمای نصب + توضیح محصول + چک‌لیست + SHA256SUMS</p></div>
+        <div class="row" style="margin-top:12px"><button id="release-build" class="btn btn-primary">ساخت بستهٔ عرضه</button><button id="release-download" class="btn" disabled>دریافت بسته</button></div>
+        <div id="release-checklist" class="grid" style="margin-top:12px"></div>
+      </div>
     </section>
+
+    <section class="page hidden" id="page-product"><div class="page-head"><div><h1>پروفایل محصول</h1><p>اطلاعات سبک برای صفحهٔ فروش و بستهٔ عرضه.</p></div></div><div id="product-content"></div></section>
 
     <section class="page hidden" id="page-settings"><div class="page-head"><h1>تنظیمات</h1></div><div id="settings-content"></div></section>
     <section class="page hidden" id="page-services"><div class="page-head"><h1>وضعیت سرویسها</h1></div><div id="services-content"></div></section>

@@ -17,7 +17,11 @@ function projectState(p) {
 }
 
 export function render() {
-  const ps = S.projects;
+  const sel = $('project-filter');
+  if (sel && sel.options.length <= 1 && S.types) { for (const t of S.types) { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; sel.appendChild(o); } }
+  const q = ($('project-search')?.value || '').trim().toLowerCase();
+  const fam = $('project-filter')?.value || '';
+  const ps = S.projects.filter((p) => (!q || (p.name + ' ' + p.slug).toLowerCase().includes(q)) && (!fam || p.target === fam));
   const withReport = ps.filter((p) => p.slug === S.slug && S.report).length;
   $('project-stats').innerHTML = [
     [ps.length, 'پروژه'], [ps.filter((p) => p.slug === S.slug && S.report?.summary?.PASS).length, 'بررسی Pass'],
@@ -64,7 +68,7 @@ function suggestion(title, text, enabled) {
 export async function select(slug) {
   const d = await api(`/api/projects/${encodeURIComponent(slug)}`);
   S.slug = slug; S.project = d.project; S.files = d.files || []; S.chat = d.chat || []; S.report = d.report || null;
-  S.manifest = d.manifest || null; S.plan = d.plan || null; S.jobs = d.jobs || [];
+  S.manifest = d.manifest || null; S.plan = d.plan || null; S.jobs = d.jobs || []; S.activity = d.activity || [];
   $('active-project').textContent = d.project.name;
   window.dispatchEvent(new CustomEvent('ps-project', { detail: { slug } }));
   render();
@@ -75,6 +79,7 @@ export async function load() {
     const d = await api('/api/bootstrap');
     S.projects = d.projects || []; S.gh = d.github || null; S.runtime = d.runtime || null;
     S.busy = !!d.busy;
+    try { S.types = (await api('/api/project-types')).types || []; } catch {}
     try { S.aiPreview = await api('/api/ai/preview-key'); } catch {}
     try { S.aiProviders = (await api('/api/ai/providers')).providers || []; } catch {}
     render();
@@ -112,12 +117,22 @@ export function projectMenu(slug) {
   openDrawer('عملیات پروژه', `
     <p class="hint">${esc(p?.name || slug)}</p>
     <button class="nav-item" data-act="rename">${icon('edit')}<span>تغییر نام</span></button>
+    <button class="nav-item" data-act="duplicate">${icon('copy')}<span>کپی پروژه</span></button>
     <button class="nav-item" data-act="zip">${icon('download')}<span>دریافت ZIP</span></button>
     <button class="nav-item" data-act="output">${icon('package')}<span>رفتن به خروجی</span></button>
     <div class="divider"></div>
     <button class="nav-item" data-act="delete">${icon('trash')}<span>حذف پروژه</span></button>`, (root, close) => {
     root.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', async () => {
       const act = b.dataset.act;
+      if (act === 'duplicate') {
+        close();
+        modal({ title: 'کپی پروژه', body: '<label class="field"><span>slug جدید</span><input class="input mono" id="dup-slug" dir="ltr" value="' + esc(slug + '-copy') + '"></label><label class="field"><span>نام</span><input class="input" id="dup-name" value="' + esc((p?.name || slug) + ' (کپی)') + '"></label>', onConfirm: async (w) => {
+          await api(`/api/projects/${encodeURIComponent(slug)}/duplicate`, { method: 'POST', body: { slug: w.querySelector('#dup-slug').value.trim(), name: w.querySelector('#dup-name').value } });
+          toast('پروژه کپی شد', 'success');
+          await load();
+        } });
+        return;
+      }
       if (act === 'zip') { close(); window.location.href = `/api/zip/${encodeURIComponent(slug)}`; return; }
       if (act === 'output') { close(); await select(slug); setPage('output'); return; }
       if (act === 'rename') {
@@ -146,4 +161,6 @@ export function initProjects() {
   $('new-project-btn').addEventListener('click', () => openCreate());
   $('import-project-btn').innerHTML = `${icon('upload')}<span>واردکردن پروژه</span>`;
   $('import-hint').textContent = 'واردکردن در نسخهٔ حاضر پیاده نشده است.';
+  $('project-search')?.addEventListener('input', render);
+  $('project-filter')?.addEventListener('change', render);
 }

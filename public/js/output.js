@@ -13,6 +13,7 @@ function bytesToBlob(b64) {
 }
 
 export function render() {
+  renderRelease();
   const arts = S.zipArtifacts || [];
   if (arts.length) {
     $('zip-meta').innerHTML = arts.map((a, i) => `
@@ -112,6 +113,44 @@ export function pushGh() {
     } });
 }
 
+function renderRelease() {
+  const r = S.release;
+  if (r) {
+    $('release-meta').innerHTML = `<div class="kv"><span class="k">فایل</span><span class="v">${esc(r.fileName)}</span></div>
+      <div class="kv"><span class="k">اندازه</span><span class="v">${fmtBytes(r.bytes)}</span></div>
+      <div class="kv"><span class="k">SHA-256</span><span class="v hash">${esc(r.sha256)}</span></div>
+      <div class="hint" style="margin-top:6px">محتوای بسته:</div><div class="log-box">${esc((r.files || []).join('\n'))}</div>`;
+    const done = new Set((S.activity || []).filter((a) => a.kind === 'checklist' && a.checked).map((a) => a.id));
+    $('release-checklist').innerHTML = (r.checklist || []).map((it) => `<label class="suggestion"><input type="checkbox" data-check="${esc(it.id)}" ${done.has(it.id) ? 'checked' : ''}><span><strong>${esc(it.text)}</strong><span>${esc(it.group)}</span></span></label>`).join('');
+    $('release-checklist').querySelectorAll('[data-check]').forEach((b) => b.addEventListener('change', async () => {
+      await api(`/api/projects/${encodeURIComponent(S.slug)}/checklist`, { method: 'POST', body: { id: b.dataset.check, checked: b.checked } });
+      const d = await api(`/api/projects/${encodeURIComponent(S.slug)}`); S.activity = d.activity || [];
+      renderRelease();
+    }));
+  } else {
+    $('release-meta').innerHTML = '<p class="hint">هنوز بستهٔ عرضه‌ای ساخته نشده است.</p>';
+    $('release-checklist').innerHTML = '';
+  }
+  $('release-download').disabled = !r;
+  $('release-build').disabled = !S.project;
+}
+
+export async function buildRelease() {
+  if (!S.slug) return;
+  const b = $('release-build'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>در حال ساخت…';
+  try {
+    S.release = await api(`/api/projects/${encodeURIComponent(S.slug)}/release`, { method: 'POST', body: {} });
+    const d = await api(`/api/projects/${encodeURIComponent(S.slug)}`); S.activity = d.activity || [];
+    toast('بستهٔ عرضه ساخته شد', 'success');
+  } catch (e) { toast(e.message, 'error'); }
+  finally { b.innerHTML = `${icon('package')}ساخت بستهٔ عرضه`; renderRelease(); }
+}
+
+export function downloadRelease() {
+  if (!S.slug) return;
+  window.location.href = `/api/release/${encodeURIComponent(S.slug)}`;
+}
+
 export function initOutput() {
   $('zip-build').innerHTML = `${icon('package')}ساخت ZIP`;
   $('zip-download').innerHTML = `${icon('download')}دریافت ZIP`;
@@ -121,4 +160,6 @@ export function initOutput() {
   $('zip-download').addEventListener('click', downloadZip);
   $('gh-prepare').addEventListener('click', prepareGh);
   $('gh-push').addEventListener('click', pushGh);
+  $('release-build').addEventListener('click', buildRelease);
+  $('release-download').addEventListener('click', downloadRelease);
 }

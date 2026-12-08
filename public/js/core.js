@@ -15,6 +15,7 @@ export const NAV = [
   { id: 'tests', label: 'تست', icon: 'shield', group: 'main' },
   { id: 'output', label: 'خروجی', icon: 'package', group: 'main' },
   { id: 'files', label: 'فایلها', icon: 'folder', group: 'more' },
+  { id: 'product', label: 'محصول', icon: 'package', group: 'more' },
   { id: 'settings', label: 'تنظیمات', icon: 'settings', group: 'more' },
   { id: 'services', label: 'وضعیت سرویسها', icon: 'activity', group: 'more' },
   { id: 'about', label: 'دربارهٔ استودیو', icon: 'info', group: 'more' },
@@ -105,6 +106,6 @@ export async function refreshProject() {
   if (!S.slug) return;
   const d = await api(`/api/projects/${encodeURIComponent(S.slug)}`);
   S.project = d.project; S.files = d.files || []; S.chat = d.chat || []; S.report = d.report || null;
-  S.manifest = d.manifest || null; S.plan = d.plan || null; S.jobs = d.jobs || [];
+  S.manifest = d.manifest || null; S.plan = d.plan || null; S.jobs = d.jobs || []; S.activity = d.activity || [];
   window.dispatchEvent(new CustomEvent('ps-data', { detail: { slug: S.slug } }));
 }

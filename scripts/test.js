@@ -62,7 +62,7 @@ function scanBadChars() {
 async function main() {
   process.env.PS_SKIP_PROJECT_INSTALL = '1'; // نصب وابستگی پروژه‌ها جداگانه و یک‌بار بررسی می‌شود
   const storeMod = await import('../lib/store.js');
-  for (const p of storeMod.listProjects()) if (/^(brw-|dev-|ai-|fam-|legacy-|tool-|dt-|mb-)/.test(p.slug)) { try { storeMod.removeProject(p.slug); } catch {} }
+  for (const p of storeMod.listProjects()) if (/^(brw-|dev-|ai-|fam-|legacy-|tool-|dt-|mb-|fin-)/.test(p.slug)) { try { storeMod.removeProject(p.slug); } catch {} }
   const badChars = scanBadChars();
   ok('بدون کاراکتر هانگول/چینی/ژاپنی/سیریلیک/ارمنی در فایل‌ها', badChars.length === 0, badChars.slice(0, 8).join(', '));
   const sm = await import('../lib/core/state-machine.js');
@@ -479,6 +479,74 @@ async function main() {
     const eitaaSim = await call('/api/projects/mb-eitaa/simulate', 'POST', { event: { message: { from: { id: 1 }, chat: { id: 1 }, text: '/start' } } });
     ok('Eitaa بدون endpoint واقعی BLOCKED است', eitaaSim.data.ok === false && eitaaSim.data.status === 'BLOCKED', eitaaSim.data.message);
     await call('/api/projects/mb-eitaa', 'DELETE', { confirm: true });
+
+    // ── فاز ۱۱: UX نهایی و بستهٔ عرضه ──
+    const { buildReleasePack } = await import('../lib/delivery.js');
+    const prodSlug = 'fin-wp';
+    try { storeMod.removeProject(prodSlug); } catch {}
+    await call('/api/projects/create', 'POST', { slug: prodSlug, name: 'افزونهٔ نمونهٔ فروش', target: 'wordpress-basic', subtype: 'wordpress-basic' });
+    const prodPatch = await call(`/api/projects/${prodSlug}/manifest`, 'PATCH', { product: { title: 'افزونهٔ نمونه', shortDescription: 'یک افزونهٔ نمونه', longDescription: 'توضیح کامل محصول.', version: '1.2.0', features: ['ویژگی یک'], requirements: ['WordPress 6.0+'], tags: ['نمونه'], category: 'افزونه وردپرس' } });
+    ok('پروفایل محصول ذخیره می‌شود', prodPatch.status === 200 && prodPatch.data.product.version === '1.2.0', prodPatch.data.product?.title);
+    const rel = await call(`/api/projects/${prodSlug}/release`, 'POST', {});
+    const needed = ['راهنمای-نصب.md', 'CHANGELOG.md', 'توضیح-محصول.md', 'checklist-عرضه.md', 'SHA256SUMS.txt'];
+    ok('بستهٔ عرضه ساخته می‌شود', rel.status === 200 && needed.every((n) => (rel.data.files || []).includes(n)) && (rel.data.files || []).some((n) => n.endsWith('.zip')), `${rel.data.files?.length} فایل`);
+    ok('چک‌لیست وردپرس مخصوص پلتفرم است', (rel.data.checklist || []).some((c) => c.text.includes('readme.txt')) && (rel.data.checklist || []).some((c) => c.group === 'فریلنسری'));
+    const relDl = await fetch(`${BASE}/api/release/${prodSlug}`, { headers: { Cookie: cookie } });
+    const relBuf = Buffer.from(await relDl.arrayBuffer());
+    ok('SHA-256 بستهٔ عرضه مطابق است', relDl.ok && crypto.createHash('sha256').update(relBuf).digest('hex') === rel.data.sha256, `${relBuf.length} بایت`);
+    const relFile = path.join(process.cwd(), 'workspace', 'tmp', 'release-check.zip');
+    fs.writeFileSync(relFile, relBuf);
+    const installName = (rel.data.files || []).find((n) => n.endsWith('.zip'));
+    const installBuf = spawnSync('unzip', ['-p', relFile, installName], { encoding: 'buffer' }).stdout;
+    const installFile = path.join(process.cwd(), 'workspace', 'tmp', 'install-check.zip');
+    fs.writeFileSync(installFile, installBuf);
+    const listing = spawnSync('unzip', ['-l', installFile], { encoding: 'utf8' }).stdout;
+    ok('ZIP نصب فایل داخلی ندارد', listing.includes(`${prodSlug}/plugin.php`) && !/node_modules|\.env|chat\.json|tests\.json|studio\.project\.json/.test(listing));
+    const wpReadme = spawnSync('unzip', ['-p', installFile, `${prodSlug}/readme.txt`], { encoding: 'utf8' }).stdout;
+    ok('readme.txt فیلدهای وردپرس را دارد', ['Contributors', 'Tags', 'Requires at least', 'Tested up to', 'Stable tag', 'License'].every((k) => wpReadme.includes(k)));
+    const sums = spawnSync('unzip', ['-p', relFile, 'SHA256SUMS.txt'], { encoding: 'utf8' }).stdout.trim().split('\n');
+    const ex = path.join(process.cwd(), 'workspace', 'tmp', 'rel-extract');
+    fs.rmSync(ex, { recursive: true, force: true }); fs.mkdirSync(ex, { recursive: true });
+    spawnSync('unzip', ['-o', '-q', relFile, '-d', ex]);
+    const extractedHashes = new Set();
+    (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const full = path.join(d, e.name); if (e.isDirectory()) walk(full); else extractedHashes.add(crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex')); } })(ex);
+    fs.rmSync(ex, { recursive: true, force: true });
+    let sumsOk = sums.length >= 5;
+    for (const row of sums) { const hash = row.split(/\s{2}/)[0]; if (!extractedHashes.has(hash)) sumsOk = false; }
+    ok('SHA256SUMS با فایل‌ها می‌خواند', sumsOk, `${sums.length} ردیف`);
+    let noPlaceholder = true;
+    for (const name of ['راهنمای-نصب.md', 'توضیح-محصول.md', 'checklist-عرضه.md']) {
+      const txt = spawnSync('unzip', ['-p', relFile, name], { encoding: 'utf8' }).stdout;
+      if (/\{\{[^}]+\}\}/.test(txt) || !txt.trim()) noPlaceholder = false;
+    }
+    ok('هیچ placeholder پرنشده در بسته نیست', noPlaceholder);
+    fs.rmSync(relFile, { force: true }); fs.rmSync(installFile, { force: true });
+
+    const chk = await call(`/api/projects/${prodSlug}/checklist`, 'POST', { id: 'zip', checked: true });
+    ok('تیک چک‌لیست در activity log ذخیره می‌شود', chk.status === 200 && chk.data.activity.some((a) => a.kind === 'checklist' && a.id === 'zip' && a.checked));
+    const projAfter = await call(`/api/projects/${prodSlug}`);
+    ok('activity log رویداد delivery را دارد', (projAfter.data.activity || []).some((a) => a.kind === 'delivery'), `${(projAfter.data.activity || []).length} رویداد`);
+
+    const dupSlug = 'fin-copy-' + Date.now().toString(36).slice(-4);
+    const dup = await call(`/api/projects/${prodSlug}/duplicate`, 'POST', { slug: dupSlug, name: 'کپی افزونه' });
+    ok('کپی پروژه slug و پوشهٔ مستقل می‌سازد', dup.status === 200 && dup.data.project?.slug === dupSlug && fs.existsSync(path.join(process.cwd(), 'workspace', 'projects', dupSlug, 'plugin.php')), dup.data.error || dup.data.project?.slug);
+    const original = await call(`/api/projects/${prodSlug}/manifest`);
+    ok('پروژهٔ اصلی بعد از کپی دست‌نخورده است', original.data.slug === prodSlug && original.data.product.version === '1.2.0');
+    await call(`/api/projects/${prodSlug}/manifest`, 'PATCH', { product: { version: '1.1.0' } });
+    const copyMan = await call(`/api/projects/${dupSlug}/manifest`);
+    ok('نسخهٔ کپی مستقل از اصلی است', copyMan.data.product.version === '1.2.0');
+
+    await call('/api/projects/create', 'POST', { slug: 'fin-migrate', name: 'مهاجرت', target: 'wordpress-basic', subtype: 'wordpress-basic' });
+    const mf = path.join(process.cwd(), 'workspace', 'projects', 'fin-migrate', 'studio.project.json');
+    const j = JSON.parse(fs.readFileSync(mf, 'utf8')); delete j.product; fs.writeFileSync(mf, JSON.stringify(j, null, 2));
+    const migrated = await call('/api/projects/fin-migrate/manifest');
+    ok('مهاجرت product برای پروژهٔ بدون بخش product', !!migrated.data.product && typeof migrated.data.product.title === 'string');
+    await call('/api/projects/fin-migrate', 'DELETE', { confirm: true });
+
+    const quick = await call('/api/project-types/suggest?idea=' + encodeURIComponent('یک ابزار خط فرمان بساز که فایل‌ها را مرتب کند.'));
+    ok('حالت سریع به پیشنهاد subtype می‌رسد', !!quick.data.subtypeId, quick.data.subtypeId);
+    await call(`/api/projects/${prodSlug}`, 'DELETE', { confirm: true });
+    await call(`/api/projects/${dupSlug}`, 'DELETE', { confirm: true });
 
     // ZIP و SHA برای یک subtype ووکامرس
     await call('/api/projects/create', 'POST', { slug: 'fam-zip-check', name: 'آزمون ZIP', target: 'woocommerce-extension', subtype: 'woocommerce-discount' });

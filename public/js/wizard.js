@@ -2,7 +2,7 @@
 import { S, $, esc, icon, api } from './core.js';
 import { openDrawer, toast } from './ui.js';
 
-const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, browsers: ['chrome'], caps: [], plan: null, project: null, suggestion: null, language: 'js', aiProvider: 'openai-compatible', aiSuggest: [], providers: [] };
+const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, browsers: ['chrome'], caps: [], plan: null, project: null, suggestion: null, language: 'js', mode: 'quick', aiProvider: 'openai-compatible', aiSuggest: [], providers: [] };
 const TITLES = ['ایده', 'پلتفرم', 'نوع افزونه', 'قابلیتها', 'Build Plan', 'تولید'];
 let root = null;
 
@@ -40,6 +40,7 @@ function stepper() {
 function body() {
   const t = type();
   if (state.step === 1) return `
+    <div class="row" style="margin-bottom:8px"><button class="chip" data-mode="quick" aria-pressed="${state.mode === 'quick'}">سریع</button><button class="chip" data-mode="advanced" aria-pressed="${state.mode === 'advanced'}">پیشرفته</button><span class="hint">حالت سریع فقط ایده را می‌گیرد؛ پیشرفته همهٔ گزینه‌ها را نشان می‌دهد.</span></div>
     <label class="field"><span>ایدهٔ خود را به فارسی بنویسید</span><textarea class="textarea" id="w-idea" rows="5" placeholder="مثلاً افزونهای بساز که با شورتکد متن سلام را نمایش دهد">${esc(state.idea)}</textarea></label>
     <p class="hint" id="w-suggest">${state.suggestion ? (state.suggestion.ambiguous ? 'پیشنهاد مبهم: ' + esc(state.suggestion.reason || '') + ' در مرحلهٔ بعد پلتفرم را انتخاب کنید.' : 'پیشنهاد: ' + esc(state.suggestion.subtypeName || state.suggestion.typeId || 'هیچ') + ' (اعتماد ' + Math.round((state.suggestion.confidence || 0) * 100) + '%) — در مرحلهٔ بعد قابل تغییر است.') : 'پس از نوشتن ایده، نوع مناسب پیشنهاد می‌شود.'}</p>`;
   if (state.step === 2) return `<div class="grid">${state.types.map((x) => `
@@ -110,6 +111,7 @@ function render() {
   root.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => {
     state.typeId = b.dataset.type; state.subtype = null; state.step = 3; render();
   }));
+  root.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { state.mode = b.dataset.mode; render(); }));
   root.querySelector('#w-language')?.addEventListener('change', (e) => { state.language = e.target.value; });
   root.querySelectorAll('[data-browser]').forEach((b) => b.addEventListener('change', () => {
     state.browsers = [...root.querySelectorAll('[data-browser]:checked')].map((x) => x.value);
@@ -150,6 +152,12 @@ async function loadCaps() {
 
 async function next() {
   if (state.step === 1 && !state.idea.trim()) return toast('ایده را بنویسید', 'error');
+  if (state.step === 1 && state.mode === 'quick') {
+    if (!state.suggestion?.subtypeId) { toast('ایده برای انتخاب خودکار مبهم است؛ حالت پیشرفته را انتخاب کنید', 'error'); return; }
+    state.typeId = state.suggestion.typeId;
+    state.subtype = state.suggestion.subtypeId;
+    state.step = 4; // ادامهٔ همان مسیر ساخت
+  }
   if (state.step === 2 && !state.typeId) return toast('یک پلتفرم انتخاب کنید', 'error');
   if (state.step === 3 && !state.subtype) return toast('یک نوع انتخاب کنید', 'error');
   if (state.step === 3 && state.typeId === 'browser-extension' && !state.browsers.length) return toast('حداقل یک مرورگر هدف انتخاب کنید', 'error');

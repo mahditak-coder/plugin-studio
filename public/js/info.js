@@ -49,6 +49,45 @@ function bindAiPreview() {
   });
 }
 
+export function renderProduct() {
+  const host = $('product-content');
+  if (!host) return;
+  if (!S.project) { host.innerHTML = '<p class="hint">ابتدا یک پروژه انتخاب کنید.</p>'; return; }
+  const p = S.manifest?.product || {};
+  const field = (id, label, value, area = false) => area
+    ? `<label class="field"><span>${esc(label)}</span><textarea class="textarea" id="${id}">${esc(value || '')}</textarea></label>`
+    : `<label class="field"><span>${esc(label)}</span><input class="input" id="${id}" value="${esc(value || '')}"></label>`;
+  host.innerHTML = `<div class="card">
+    ${field('pr-title', 'عنوان محصول', p.title)}
+    ${field('pr-short', 'توضیح کوتاه', p.shortDescription)}
+    ${field('pr-long', 'توضیح کامل', p.longDescription, true)}
+    ${field('pr-features', 'ویژگی‌ها (هر خط یک مورد)', (p.features || []).join('\n'), true)}
+    ${field('pr-requirements', 'پیش‌نیازها (هر خط یک مورد)', (p.requirements || []).join('\n'), true)}
+    ${field('pr-version', 'نسخه (semver)', p.version || '1.0.0')}
+    ${field('pr-category', 'دسته‌بندی', p.category)}
+    ${field('pr-tags', 'تگ‌ها (با کاما)', (p.tags || []).join(', '))}
+    ${field('pr-demo', 'آدرس دمو', p.demoUrl)}
+    <button class="btn btn-primary" id="product-save">ذخیرهٔ پروفایل</button>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="card-head"><h3 class="card-title">تاریخچهٔ فعالیت</h3><span class="badge">${(S.activity || []).length} رویداد</span></div>
+    ${(S.activity || []).slice(-40).reverse().map((a) => `<div class="activity-item"><span class="activity-time">${esc(String(a.at || '').slice(11, 19))}</span><span>${esc(a.message || a.kind)} · ${esc(a.status || '')}</span></div>`).join('') || '<p class="hint">رویدادی ثبت نشده است.</p>'}
+  </div>`;
+  $('product-save').addEventListener('click', async () => {
+    try {
+      await api(`/api/projects/${encodeURIComponent(S.slug)}/manifest`, { method: 'PATCH', body: { product: {
+        title: $('pr-title').value, shortDescription: $('pr-short').value, longDescription: $('pr-long').value,
+        features: $('pr-features').value.split('\n').map((x) => x.trim()).filter(Boolean),
+        requirements: $('pr-requirements').value.split('\n').map((x) => x.trim()).filter(Boolean),
+        version: $('pr-version').value.trim() || '1.0.0', category: $('pr-category').value,
+        tags: $('pr-tags').value.split(',').map((x) => x.trim()).filter(Boolean), demoUrl: $('pr-demo').value,
+      } } });
+      const d = await api(`/api/projects/${encodeURIComponent(S.slug)}`);
+      S.manifest = d.manifest; S.activity = d.activity || [];
+      renderProduct();
+    } catch (e) { alert(e.message); }
+  });
+}
+
 export function renderServices() {
   const h = S.health || {}, e = h.engine || {}, r = S.runtime || {};
   $('services-content').innerHTML = `<div class="grid grid-2">
