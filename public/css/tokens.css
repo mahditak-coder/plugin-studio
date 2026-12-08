@@ -7,9 +7,9 @@
   --border: #253044;
   --border-soft: #1C2637;
   --text: #F4F7FB;
-  --text-2: #98A6BA;
-  --text-3: #8291A8;
-  --text-muted: #65748B;
+  --text-2: #A9B6C8;
+  --text-3: #92A1B8;
+  --text-muted: #7C8BA3;
   --brand: #7C5CFC;
   --brand-hover: #9278FF;
   --brand-glow: rgba(124, 92, 252, 0.22);
@@ -30,15 +30,15 @@
 
   --r-sm: 8px;
   --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 20px;
+  --r-lg: 14px;
+  --r-xl: 18px;
   --r-pill: 999px;
 
-  --fs-page: 24px;
-  --fs-section: 18px;
+  --fs-page: 26px;
+  --fs-section: 19px;
   --fs-card: 15px;
   --fs-body: 14px;
-  --fs-help: 12px;
+  --fs-help: 12.5px;
   --fs-code: 12.5px;
   --fw-regular: 400;
   --fw-medium: 600;

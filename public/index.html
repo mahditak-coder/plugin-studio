@@ -54,7 +54,7 @@
 
   <main class="main" id="main">
     <section class="page" id="page-projects">
-      <div class="page-head"><div><h1>پروژههای من</h1><p>افزونههای وردپرس خود را بسازید، آزمایش کنید و بستهبندی نمایید.</p></div></div>
+      <div class="page-head"><div><span class="page-brand"><i></i><span data-brand-name>Plugin Studio</span> / WORKSPACE</span><h1>پروژههای من</h1><p>افزونههای وردپرس خود را بسازید، آزمایش کنید و بستهبندی نمایید.</p></div></div>
       <div class="row" style="margin-bottom:20px">
         <button id="new-project-btn" class="btn btn-primary"></button>
         <button id="import-project-btn" class="btn" disabled title="علت: واردکردن پروژه در نسخهٔ حاضر پیاده نشده است"></button>
@@ -65,7 +65,7 @@
     </section>
 
     <section class="page hidden" id="page-build">
-      <div class="page-head"><div><h1>ساخت افزونه</h1><p>درخواست خود را به فارسی توضیح دهید؛ موتور فایلهای واقعی پروژه را مینویسد.</p></div><span id="build-status" class="engine-pill"></span></div>
+      <div class="page-head"><div><span class="page-brand"><i></i><span data-brand-name>Plugin Studio</span> / BUILD</span><h1>ساخت افزونه</h1><p>درخواست خود را به فارسی توضیح دهید؛ موتور فایلهای واقعی پروژه را مینویسد.</p></div><span id="build-status" class="engine-pill"></span></div>
       <div class="stepper" id="stage-strip" style="margin-bottom:16px"></div>
       <div class="chat-columns">
         <div class="chat-wrap">
@@ -130,10 +130,10 @@
     </section>
 
     <section class="page hidden" id="page-output">
-      <div class="page-head"><div><h1>خروجی و انتشار</h1><p>بستهبندی نهایی افزونه و ارسال اختیاری به GitHub.</p></div></div>
+      <div class="page-head"><div><span class="page-brand"><i></i><span data-brand-name>Plugin Studio</span> / RELEASE</span><h1>خروجی و انتشار</h1><p>بستهبندی نهایی افزونه و ارسال اختیاری به GitHub.</p></div></div>
       <div class="grid grid-2">
         <div class="card" id="zip-card"><div class="card-head"><h3 class="card-title">بستهٔ ZIP</h3><span class="badge badge-brand">WordPress</span></div><div id="zip-meta"></div><div class="row" style="margin-top:16px"><button id="zip-build" class="btn"></button><button id="zip-download" class="btn btn-primary" disabled></button></div><p class="hint" id="zip-hint"></p></div>
-        <div class="card" id="gh-card"><div class="card-head"><h3 class="card-title">GitHub</h3><span id="gh-auth"></span></div><div id="gh-meta"></div><div class="row" style="margin-top:16px"><button id="gh-prepare" class="btn"></button><button id="gh-push" class="btn btn-primary" disabled></button></div><p class="hint" id="gh-hint"></p></div>
+        <div class="card" id="gh-card"><div class="card-head"><h3 class="card-title">GitHub</h3><span id="gh-auth"></span></div><div id="gh-meta"></div><div class="row" style="margin-top:16px"><button id="gh-prepare" class="btn"></button><button id="gh-push" class="btn btn-danger" disabled></button></div><p class="hint" id="gh-hint"></p></div>
       </div>
     </section>
 

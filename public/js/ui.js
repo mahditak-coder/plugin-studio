@@ -89,8 +89,10 @@ export function statusBadge(status, label = status) {
 
 export function emptyState({ title, text, action = '', svg = 'folder' }) {
   const art = `<svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-    <rect x="10" y="22" width="76" height="54" rx="10"/><path d="M10 38h76M22 30h.01M32 30h.01"/><path d="M34 56h28M48 42v28"/></svg>`;
-  return `<div class="empty">${art}<h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
+    <rect x="10" y="22" width="76" height="54" rx="10"/><path d="M10 38h76M22 30h.01M32 30h.01"/>
+    <path d="M43 48h9a6 6 0 0 1 0 12h-9V48Zm0 12v14"/>
+    <path d="m62 56 4 4-4 4M72 54v6"/></svg>`;
+  return `<div class="empty">${art}<h3>${esc(title)}</h3><p>${esc(text)}</p>${action}<div class="hint" style="margin-top:14px"><span data-brand-name>Plugin Studio</span></div></div>`;
 }
 
 export function disabledReason(reason) {

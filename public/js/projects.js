@@ -22,7 +22,7 @@ export function render() {
   $('project-stats').innerHTML = [
     [ps.length, 'پروژه'], [ps.filter((p) => p.slug === S.slug && S.report?.summary?.PASS).length, 'بررسی Pass'],
     [withReport ? 1 : 0, 'آمادهٔ خروجی'], [S.gh?.ok ? 1 : 0, 'GitHub متصل'],
-  ].map(([v, l]) => `<div class="stat"><div class="value">${v}</div><div class="label">${esc(l)}</div></div>`).join('');
+  ].map(([v, l]) => `<div class="stat"><span class="value">${v}</span><span class="label">${esc(l)}</span></div>`).join('');
 
   const grid = $('project-grid');
   if (!ps.length) {
@@ -30,7 +30,7 @@ export function render() {
       title: 'اولین افزونهات را بساز',
       text: 'یک پروژهٔ خالی از قالب وردپرس شروع کن، سپس با نوشتن درخواست، فایلها را تولید کن.',
       svg: 'layers',
-      action: `<button class="btn btn-primary" id="empty-create">${icon('plus')}ساخت افزونه</button>`,
+      action: `<button class="btn" id="empty-create">${icon('plus')}ساخت افزونه</button>`,
     })}<div class="grid grid-2" style="margin-top:16px">
       ${suggestion('کد شورتکد ساده', 'یک شورتکد ساده برای نمایش متن', true)}
       ${suggestion('ابزار مدیریت وردپرس', 'صفحهٔ تنظیمات با nonce و capability', true)}
@@ -47,7 +47,7 @@ export function render() {
       <div class="row"><span class="project-icon">${icon('package')}</span><div style="min-width:0"><h3 class="project-name">${esc(p.name)}</h3><span class="project-slug">${esc(p.slug)}</span></div></div>
       <div class="project-meta"><span class="badge">${icon('layers')} وردپرس</span><span class="badge ${cls}">${esc(state)}</span></div>
       <div class="hint">آخرین تغییر: ${esc(fmtDate(p.updatedAt))} · ${esc(fmtDate(p.createdAt))}</div>
-      <div class="project-footer"><button class="btn btn-primary btn-sm" data-open="${esc(p.slug)}">ادامهٔ ساخت ${icon('arrow')}</button><button class="icon-btn" data-menu="${esc(p.slug)}" aria-label="عملیات ${esc(p.name)}">${icon('more')}</button></div>
+      <div class="project-footer"><button class="btn btn-sm" data-open="${esc(p.slug)}">ادامهٔ ساخت ${icon('arrow')}</button><button class="icon-btn" data-menu="${esc(p.slug)}" aria-label="عملیات ${esc(p.name)}">${icon('more')}</button></div>
     </article>`;
   }).join('');
   grid.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', async () => {
