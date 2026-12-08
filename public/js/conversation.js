@@ -1,0 +1,106 @@
+// رابط گفتوگوی سادم: کارتهای سؤال، پیشنهاد، نقشه، پیشرفت، خطا، پیشنمایش و تحویل.
+import { S, $, esc, icon, api } from './core.js';
+import { toast } from './ui.js';
+
+const C = { slug: null, conv: null, busy: false };
+
+const CARD = {
+  text: (m) => `<div class="msg ${m.role === 'user' ? 'user' : ''}"><div class="body">${esc(m.text)}</div></div>`,
+  answer: (m) => `<div class="msg user"><div class="body">${esc(m.text)}</div></div>`,
+  questions: (m) => `<div class="card"><div class="card-title">سؤالهای کوتاه</div>${(m.questions || []).map((q) => `<div style="margin:8px 0"><div>${esc(q.text)}</div><div class="chips">${(q.options || []).map((o) => `<button class="chip" data-answer="${esc(q.id)}" data-value="${esc(o)}">${esc(o)}</button>`).join('')}</div>${q.allowFreeText ? '<input class="input" data-free="' + esc(q.id) + '" placeholder="پاسخ خود را بنویسید" maxlength="300">' : ''}</div>`).join('')}</div>`,
+  suggestions: (m) => `<div class="card"><div class="card-title">پیشنهاد استودیو</div>${(m.suggestions || []).map((s) => `<div class="row" style="justify-content:space-between"><span>${esc(s.text)}<span class="hint" style="display:block">${esc(s.reason)}</span></span><span class="row"><button class="btn btn-sm" data-sugg="accept" data-id="${esc(s.id)}">پذیرفتن پیشنهاد</button><button class="btn btn-sm ghost" data-sugg="continue">ادامه با درخواست من</button></span></div>`).join('')}</div>`,
+  plan: (m) => `<div class="card"><div class="card-head"><h3 class="card-title">نقشهای ساخت</h3><button class="btn btn-sm ghost" data-act="tech">جزئیات فنی</button></div>
+    <p>${esc(m.card?.what || '')}</p>
+    <ul>${(m.card?.capabilities || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p class="hint">چیزی که از تو لازم میشود: ${esc((m.card?.neededFromUser || []).join('، '))}</p>
+    <p class="hint">این نسخه انجام نمیدهد: ${esc((m.card?.notDone || []).join('، '))}</p>
+    <details><summary class="hint">فرضها و جزئیات</summary><pre class="log-box">${esc((m.card?.assumptions || []).join('\n'))}\n</pre></details>
+    <div class="row"><button class="btn" data-act="approve-plan">تأیید و شروع ساخت</button><button class="btn" data-act="edit-plan">اصلاح درخواست</button></div></div>`,
+  progress: (m) => `<div class="card"><div class="card-title">در حال ساخت</div>${(m.steps || S.conv?.buildSteps || []).map((s) => `<div class="activity-item"><span>${esc(stepFa(s.name))}</span><span class="badge ${s.status === 'PASS' ? 'badge-success' : s.status === 'RUNNING' ? 'badge-brand' : ''}">${esc(statusFa(s.status))}</span></div>`).join('')}<details><summary class="hint">جزئیات فنی</summary><pre class="log-box">${esc((m.steps || S.conv?.buildSteps || []).map((s) => `${stepFa(s.name)}: ${s.detail}`).join('\n'))}</pre></details><button class="btn btn-danger" data-act="stop">توقف</button></div>`,
+  summary: (m) => `<div class="msg"><div class="body">${esc(m.text)}</div></div>`,
+  error: (m) => `<div class="card"><div class="card-title">مشکل یا بررسی نشده</div><p>${esc(m.text)}</p><div class="row"><button class="btn btn-sm" data-act="retry">تلاش دوباره</button><button class="btn btn-sm" data-act="explain">توضیح بده چه میخواهی عوض شود</button><button class="btn btn-sm ghost" data-act="tech">مشاهدهٔ جزئیات</button></div></div>`,
+  preview: (m) => `<div class="card"><div class="card-title">پیشنمایش</div><div id="conv-preview" class="preview-host"></div><div class="row" style="margin-top:8px"><button class="btn" data-act="approve-final">تأیید نهایی</button><button class="btn" data-act="change">درخواست تغییر</button><button class="btn ghost" data-act="report">گزارش بررسیها</button></div></div>`,
+  final: (m) => `<div class="card"><div class="card-title">آمادهٔ تحویل</div><p>${esc(m.text)}</p><div class="row"><input class="input" id="gh-repo" value="${esc(C.slug || '')}" maxlength="80" dir="ltr"><select class="select" id="gh-vis"><option value="private">خصوصی</option><option value="public">عمومی</option></select><input class="input" id="gh-ver" value="${esc(m.version || '1.0.0')}" dir="ltr"></div><button class="btn" data-act="save-github" style="margin-top:8px">ذخیره در GitHub و آمادهسازی دانلود</button></div>`,
+  delivery: (m) => `<div class="card"><div class="card-title">محصول آماده است</div><p>${esc(m.text)}</p><p class="hint">${C.conv?.realTest ? 'تست واقعی انجام شد' : 'آمادهٔ دانلود. هنوز روی محیط واقعی تست نشده.'}</p><div class="row"><button class="btn" data-act="download">دانلود محصول</button><button class="btn" data-act="open-repo">بازکردن مخزن</button><button class="btn ghost" data-act="next-version">ساخت نسخهٔ بعدی</button></div>${!C.conv?.realTest ? '<button class="btn btn-sm" data-act="real-test" style="margin-top:8px">روی محیط واقعی تست کردم</button>' : ''}<ol class="hint">${(m.steps || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`,
+};
+function stepFa(n) { return { scaffold: 'ساخت فایلها', generate: 'تولید کد', validate: 'بررسی ساختار', test: 'تستها', fix: 'اصلاح خطاها', package: 'آمادهسازی فایل نصب', preview: 'پیشنمایش' }[n] || n; }
+function statusFa(s) { return { PASS: 'انجام شد', RUNNING: 'در حال انجام', FAIL: 'خطا', BLOCKED: 'بررسی نشده', NOT_RUN: 'در انتظار', CANCELLED: 'متوقف شد' }[s] || s; }
+
+function render() {
+  const host = $('conv-messages');
+  if (!host) return;
+  const c = C.conv;
+  if (!c) { host.innerHTML = '<div class="empty"><h3>چه چیزی میخواهی بسازی؟</h3><p>ایدهات را با زبان ساده توضیح بده.</p></div>'; return; }
+  host.innerHTML = c.messages.map((m) => (CARD[m.type] || CARD.text)(m)).join('');
+  const hint = $('conv-hint');
+  if (hint) hint.textContent = c.step === 'clarifying' ? 'لطفاً به یکی از سؤالها پاسخ بده.' : c.step === 'awaiting_plan' ? 'نقشه را تأیید یا اصلاح کن.' : c.step === 'awaiting_final' ? 'نام مخزن و نسخه را مشخص کن.' : c.step === 'stopped' ? 'برای ادامه، دکمهٔ ادامه را بزن.' : 'ایده یا تغییر موردنظرت را بنویس.';
+  const send = $('conv-send');
+  if (send) send.className = ['awaiting_plan', 'preview', 'awaiting_final', 'delivered'].includes(c.step) ? 'btn' : 'btn btn-primary';
+  const stop = $('conv-stop'); if (stop) stop.disabled = c.step !== 'building';
+  const resume = $('conv-resume'); if (resume) resume.disabled = c.step !== 'stopped';
+  bind();
+  host.scrollTop = host.scrollHeight;
+}
+
+function bind() {
+  document.querySelectorAll('[data-answer]').forEach((b) => b.addEventListener('click', async () => { await post('answer', { id: b.dataset.answer, value: b.dataset.value }); }));
+  document.querySelectorAll('[data-free]').forEach((i) => i.addEventListener('change', async () => { if (i.value.trim()) await post('answer', { id: i.dataset.free, value: i.value.trim() }); }));
+  document.querySelectorAll('[data-sugg]').forEach((b) => b.addEventListener('click', async () => { await post('suggestion', { action: b.dataset.sugg, id: b.dataset.id }); }));
+  document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', async () => {
+    const act = b.dataset.act;
+    if (act === 'approve-plan') await post('approve-plan', {});
+    if (act === 'edit-plan' || act === 'explain' || act === 'change') { const i = $('conv-input'); if (i) i.focus(); }
+    if (act === 'stop') await post('stop', {});
+    if (act === 'approve-final') await post('approve-final', {});
+    if (act === 'save-github') await post('github', { confirm: true, repoName: $('gh-repo')?.value.trim(), visibility: $('gh-vis')?.value, version: $('gh-ver')?.value });
+    if (act === 'download') window.location.href = `/api/zip/${encodeURIComponent(C.slug)}`;
+    if (act === 'open-repo' && C.conv?.github?.repo) window.open(C.conv.github.repo, '_blank', 'noopener');
+    if (act === 'next-version') await post('next-version', {});
+    if (act === 'real-test') await post('real-test', { confirmed: true });
+    if (act === 'report') toast(` قبول: ${(C.conv?.buildSteps || []).filter((s) => s.status === 'PASS').length} · بررسی نشده: ${(C.conv?.buildSteps || []).filter((s) => s.status === 'BLOCKED' || s.status === 'NOT_RUN').length}`);
+  }));
+}
+
+async function post(path, body) {
+  if (C.busy) return;
+  C.busy = true;
+  try {
+    C.conv = await api(`/api/conversations/${encodeURIComponent(C.slug)}/${path}`, { method: 'POST', body });
+    S.conv = C.conv;
+    render();
+  } catch (e) { toast(e.message, 'error'); }
+  finally { C.busy = false; }
+}
+
+export async function openConversation(slug) {
+  C.slug = slug;
+  C.conv = await api(`/api/conversations/${encodeURIComponent(slug)}`);
+  S.conv = C.conv;
+  render();
+}
+
+export async function newConversation(text) {
+  C.busy = true;
+  try {
+    C.conv = await api('/api/conversations', { method: 'POST', body: { idea: text } });
+    C.slug = C.conv.slug;
+    S.conv = C.conv;
+    render();
+  } catch (e) { toast(e.message, 'error'); }
+  finally { C.busy = false; }
+}
+
+export function initConversation() {
+  const form = $('conv-form');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const i = $('conv-input');
+    const text = i.value.trim();
+    if (!text) return;
+    i.value = '';
+    if (!C.slug) newConversation(text);
+    else post('message', { text });
+  });
+  $('conv-stop')?.addEventListener('click', () => post('stop', {}));
+  $('conv-resume')?.addEventListener('click', () => post('resume', {}));
+}

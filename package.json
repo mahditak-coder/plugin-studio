@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "smoke": "node scripts/smoke.js",
-    "test": "node scripts/test.js",
+    "test": "node scripts/test.js && node scripts/conversation-test.js && node scripts/conversation-dom-test.js",
     "lint:templates": "node scripts/lint-templates.js",
     "check": "node --check server.js && node --check lib/opencode-adapter.js"
   },

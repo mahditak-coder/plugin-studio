@@ -2,11 +2,19 @@
 import { icon } from './icons.js';
 
 export const S = {
-  page: 'projects', brand: null, projects: [], slug: null, project: null, files: [],
+  advanced: typeof localStorage !== 'undefined' && localStorage.getItem('ps_advanced') === '1',
+  page: (typeof localStorage !== 'undefined' && localStorage.getItem('ps_advanced') === '1') ? 'projects' : 'conversation',
+  brand: null, projects: [], slug: null, project: null, files: [],
   chat: [], report: null, health: null, model: '', runtime: null, gh: null,
   preview: null, previewResult: null, busy: false, zip: null, viewport: 'mobile',
   stage: 0, activity: [], startedAt: null, elapsedTimer: null,
 };
+
+export const NAV_SIMPLE = [
+  { id: 'conversation', label: 'گفتوگو', icon: 'send', group: 'main' },
+  { id: 'projects', label: 'پروژهها', icon: 'grid', group: 'main' },
+  { id: 'settings', label: 'تنظیمات', icon: 'settings', group: 'main' },
+];
 
 export const NAV = [
   { id: 'projects', label: 'پروژهها', icon: 'grid', group: 'main' },
@@ -42,6 +50,7 @@ export async function api(path, options = {}) {
 }
 
 export function setPage(id) {
+  if (!S.advanced && !NAV_SIMPLE.some((n) => n.id === id)) id = 'conversation';
   S.page = id;
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('hidden', p.id !== `page-${id}`));
   document.querySelectorAll('[data-nav]').forEach((b) => {
@@ -58,10 +67,13 @@ export function renderNav() {
     if (n) b.innerHTML = `${icon(n.icon)}<span>${esc(n.label)}</span>`;
   });
   $('bottom-nav-host')?.replaceChildren();
-  const bottom = document.querySelector('.bottom-nav');
-  if (bottom) bottom.innerHTML = NAV.filter((n) => n.group === 'main').map((n) =>
-    `<button data-nav="${n.id}" aria-current="false">${icon(n.icon)}<span>${esc(n.label)}</span></button>`
-  ).join('') + `<button data-nav="more" id="more-btn">${icon('more')}<span>بیشتر</span></button>`;
+  const simpleHost = document.querySelector('#simple-nav .bottom-nav');
+  const host = S.advanced ? document.querySelector('.bottom-nav') : simpleHost;
+  const list = S.advanced ? NAV.filter((n) => n.group === 'main') : NAV_SIMPLE;
+  document.querySelector('.bottom-nav')?.classList.toggle('hidden', S.advanced ? false : true);
+  document.querySelector('#simple-nav')?.classList.toggle('hidden', S.advanced ? true : false);
+  if (host) host.innerHTML = list.map((n) => 
+    `<button data-nav="${n.id}" aria-current="false">${icon(n.icon)}<span>${esc(n.label)}</span></button>`).join('') + (S.advanced ? `<button data-nav="more" id="more-btn">${icon('more')}<span>بیشتر</span></button>` : '');
   setPage(S.page);
 }
 

@@ -15,6 +15,8 @@ export function renderSettings() {
     ${kv('آخرین بررسی', S.health?.checkedAt)}
     <p class="hint">برای تغییر مدل، متغیر OPENCODE_MODEL را در .env تنظیم کنید و استودیو را مجدداً اجرا کنید.</p>
     <div class="divider"></div>
+    <label class="suggestion"><input type="checkbox" id="advanced-mode" ${S.advanced ? 'checked' : ''}><span><strong>حالت پیشرفته</strong><span>همهٔ صفحهها و گزینههای فنی را نشان میدهد.</span></span></label>
+    <div class="divider"></div>
     <div class="card-head"><h3 class="card-title">کلید آزمایشی پیش‌نمایش AI</h3><span class="badge ${S.aiPreview?.configured ? 'badge-success' : ''}">${S.aiPreview?.configured ? 'تنظیم شده ' + esc(S.aiPreview.masked) : 'تنظیم نشده'}</span></div>
     <p class="hint">این کلید فقط برای پیش‌نمایش در خود استودیو است و در فضای محلی (workspace/ai-preview.json) ذخیره می‌شود؛ هرگز داخل پروژه، scaffold یا ZIP نمی‌رود.</p>
     <label class="field"><span>Provider</span><select id="ai-prev-provider" class="select">${(S.aiProviders || []).map((p) => `<option value="${esc(p.id)}" ${S.aiPreview?.providerId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
@@ -23,6 +25,7 @@ export function renderSettings() {
     <div class="log-box" id="ai-prev-out" style="margin-top:8px;min-height:2em">بدون کلید، پیش‌نمایش AI وضعیت BLOCKED می‌گیرد و پاسخ ساختگی نمی‌دهد.</div>
   </div>`;
   bindAiPreview();
+  $('advanced-mode')?.addEventListener('change', (e) => { localStorage.setItem('ps_advanced', e.target.checked ? '1' : '0'); location.reload(); });
 }
 
 function bindAiPreview() {

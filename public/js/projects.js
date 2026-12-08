@@ -16,6 +16,8 @@ function projectState(p) {
   return ['پیشنویس', ''];
 }
 
+const FRIENDLY = { 'wordpress-basic': 'افزونهٔ وردپرس', 'woocommerce-extension': 'افزونهٔ ووکامرس', 'messaging-bot': 'ربات پیامرسان', 'browser-extension': 'افزونهٔ مرورگر', 'vscode-extension': 'ابزار VS Code', 'obsidian-plugin': 'افزونهٔ Obsidian', 'figma-plugin': 'افزونهٔ Figma', 'dev-tooling': 'ابزار خط فرمان' };
+const STEP_FA = { DRAFT: 'پیشنویس', PLANNING: 'در حال برنامهريزی', GENERATING: 'در حال ساخت', GENERATED: 'ساخته شد', VALIDATING: 'در حال بررسی', TESTING: 'در حال تست', PREVIEW_READY: 'پیشنمایش آماده', PACKAGING: 'آمادهسازی فایل', READY: 'آماده', PUBLISHED: 'تحویلشده', FAILED: ' نیازمند اصلاح', BLOCKED: 'منتظر رفع محدودیت' };
 export function render() {
   const sel = $('project-filter');
   if (sel && sel.options.length <= 1 && S.types) { for (const t of S.types) { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; sel.appendChild(o); } }
@@ -49,7 +51,7 @@ export function render() {
     const [state, cls] = projectState(p);
     return `<article class="card card-hover project-card" data-slug="${esc(p.slug)}">
       <div class="row"><span class="project-icon">${icon('package')}</span><div style="min-width:0"><h3 class="project-name">${esc(p.name)}</h3><span class="project-slug">${esc(p.slug)}</span></div></div>
-      <div class="project-meta"><span class="badge">${icon('layers')} وردپرس</span><span class="badge ${cls}">${esc(state)}</span></div>
+      <div class="project-meta"><span class="badge">${icon('layers')} ${esc(S.advanced ? (p.target || '—') : (FRIENDLY[p.target] || 'محصول'))}</span><span class="badge ${cls}">${esc(S.advanced ? state : (STEP_FA[p.status] || p.status || 'پیشنویس'))}</span></div>
       <div class="hint">آخرین تغییر: ${esc(fmtDate(p.updatedAt))} · ${esc(fmtDate(p.createdAt))}</div>
       <div class="project-footer"><button class="btn btn-sm" data-open="${esc(p.slug)}">ادامهٔ ساخت ${icon('arrow')}</button><button class="icon-btn" data-menu="${esc(p.slug)}" aria-label="عملیات ${esc(p.name)}">${icon('more')}</button></div>
     </article>`;

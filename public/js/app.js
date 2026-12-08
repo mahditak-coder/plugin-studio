@@ -10,6 +10,7 @@ import * as preview from './preview.js';
 import * as tests from './tests.js';
 import * as output from './output.js';
 import { renderInfo, renderProduct } from './info.js';
+import { initConversation, openConversation } from './conversation.js';
 import { initWizard } from './wizard.js';
 
 function renderAll() {
@@ -31,7 +32,7 @@ async function boot() {
   try { applyBrand(await api('/api/brand')); } catch {}
   await refreshHealth();
   await projects.load();
-  if (S.slug) await refreshProject();
+  if (S.slug) { await refreshProject(); if (!S.advanced) await openConversation(S.slug); }
   renderAll();
 
   document.addEventListener('click', (e) => {
@@ -59,6 +60,7 @@ async function boot() {
     if (e.detail.id === 'output') output.render();
     if (['settings', 'services', 'about'].includes(e.detail.id)) renderInfo();
     if (e.detail.id === 'product') renderProduct();
+    if (e.detail.id === 'conversation' && S.slug) openConversation(S.slug);
   });
   window.addEventListener('ps-project', () => renderAll());
   window.addEventListener('ps-event', async (d) => {
