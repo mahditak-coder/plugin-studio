@@ -89,6 +89,33 @@ termux-wake-lock
 
 تمام endpointهای قبلی (`/api/bootstrap`, `/api/chat/*`, `/api/preview/*`, `/api/tests/run`, `/api/fix`, `/api/zip/:slug`, `/api/github/*`, `/api/events`) بدون تغییر کار میکنند. پاسخ `/api/preview/prepare` اکنون `sha256` و `builtAt` واقعی هم دارد.
 
+## فاز ۲ — موتور عمومی Adapter
+
+هستهٔ جدید از نوع افزونه بیاطلاع است و فقط Adapter مناسب را انتخاب میکند.
+
+```
+lib/core/          orchestrator, project-manager, job-manager, state-machine, type/capability registries
+lib/adapters/      base-adapter, wordpress/, echo/ (نمونهٔ آزمایشی، غیرفعال)
+lib/opencode/      adapter.js  (شیم سازگاری در lib/opencode-adapter.js)
+config/            project-types.json, capabilities.json
+schemas/           studio-project.schema.json
+docs/              adapter-development.md
+workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, activity.json
+```
+
+- `studio.project.json` هر پروژه با `schemaVersion: 1` ساخته میشود. پروژههای قدیمی بهطور خودکار مهاجرت میشوند و `project.json` آنها دستنخورده باقی میماند.
+- Type Registry فقط انواع دارای Adapter و `enabled: true` را در رابط نشان میدهد؛ ووکامرس و مرورگر فقط در نقشهٔ راهاند.
+- ماشین وضعیت چرخهٔ `DRAFT → … → READY → PUBLISHED` و وضعیتهای جانبی `FAILED/BLOCKED/CANCELLED/NEEDS_APPROVAL` را اعمال میکند و انتقال نامعتبر را رد میکند.
+- هر عملیات تغییردهنده یک Job ثبتشده در `jobs.json` است و همزمان فقط یک Job در هر پروژه مجاز است.
+- Build Plan از رجیستریها و Adapter ساخته، ذخیره و پیش از تولید توسط کاربر تأیید میشود. Wizard ساخت از `/api/project-types` و `/api/capabilities` میخواند و چیزی را hardcode نمیکند.
+- قرارداد ساخت Adapter جدید در `docs/adapter-development.md` مستند است. `lib/adapters/echo/` نمونهٔ حداقلی تست معماری است و در رابط فعال نیست.
+
+### APIهای جدید (سازگار باendpointهای قبلی)
+
+`GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
+
+آخرین `npm test`: **۳۸ Pass / 0 Fail** (شامل تستهای فاز ۲، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمامendpointهای قدیمی).
+
 ## اتصال واقعی به OpenCode
 
 روش رسمی از `--help` نسخهٔ 2.4.5 استخراج شد (حدس زده نشده):

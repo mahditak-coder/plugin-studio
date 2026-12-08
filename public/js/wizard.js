@@ -1,0 +1,138 @@
+// Wizard ساخت: تمام گزینهها از Type/Capability Registry و Adapter میآیند، نه hardcode.
+import { S, $, esc, icon, api } from './core.js';
+import { openDrawer, toast } from './ui.js';
+
+const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, caps: [], plan: null, project: null, suggestion: null };
+const TITLES = ['ایده', 'پلتفرم', 'نوع افزونه', 'قابلیتها', 'Build Plan', 'تولید'];
+let root = null;
+
+function safeSlug() {
+  return `plugin-${Date.now().toString(36).slice(-6)}`;
+}
+
+async function loadTypes() {
+  const d = await api('/api/project-types');
+  state.types = d.types || [];
+  if (!state.typeId && state.types[0]) state.typeId = state.types[0].id;
+}
+
+function type() { return state.types.find((t) => t.id === state.typeId) || null; }
+
+async function suggest() {
+  if (!state.idea.trim()) return;
+  try {
+    const d = await api(`/api/project-types/suggest?idea=${encodeURIComponent(state.idea)}`);
+    state.suggestion = d;
+    if (d.typeId && (!state.typeId || state.step === 1)) state.typeId = d.typeId;
+  } catch {}
+}
+
+function stepper() {
+  return `<div class="stepper" style="margin-bottom:16px">${TITLES.map((t, i) => {
+    const n = i + 1;
+    return `<div class="step ${n === state.step ? 'active' : n < state.step ? 'done' : ''}"><span class="dot">${n < state.step ? '✓' : n}</span><span>${esc(t)}</span></div>`;
+  }).join('')}</div>`;
+}
+
+function body() {
+  const t = type();
+  if (state.step === 1) return `
+    <label class="field"><span>ایدهٔ خود را به فارسی بنویسید</span><textarea class="textarea" id="w-idea" rows="5" placeholder="مثلاً افزونهای بساز که با شورتکد متن سلام را نمایش دهد">${esc(state.idea)}</textarea></label>
+    <p class="hint" id="w-suggest">${state.suggestion ? `پیشنهاد: ${esc(state.suggestion.typeId || 'هیچ')} (اعتماد ${Math.round((state.suggestion.confidence || 0) * 100)}%) — در مرحلهٔ بعد قابل تغییر است.` : 'پس از نوشتن ایده، نوع مناسب پیشنهاد میشود.'}</p>`;
+  if (state.step === 2) return `<div class="grid">${state.types.map((x) => `
+    <button class="suggestion" data-type="${esc(x.id)}" ${x.enabled === false ? 'disabled' : ''}>
+      ${icon(x.icon || 'package')}<span><strong>${esc(x.name)}</strong><span>${esc(x.description)}${x.enabled === false ? ' · بهزودی' : ''}</span></span></button>`).join('')}</div>`;
+  if (state.step === 3) return `<div class="grid">${(t?.subtypes || []).map((s) => `
+    <button class="suggestion" data-sub="${esc(s.id)}" ${s.enabled === false ? 'disabled' : ''}>
+      ${icon('layers')}<span><strong>${esc(s.name)}</strong><span>${s.enabled === false ? 'بهزودی' : 'زیرنوع فعال'}</span></span></button>`).join('')}</div>`;
+  if (state.step === 4) return `<div class="grid" id="w-caps">در حال بارگیری قابلیتها…</div>`;
+  if (state.step === 5) return `<p class="hint">Build Plan ذخیره شد و قابل بررسی است. میتوانید با دکمهٔ بازگشت، ایده یا قابلیتها را ویرایش کنید.</p><pre class="log-box" id="w-plan">${esc(JSON.stringify(state.plan, null, 2))}</pre>`;
+  return `<p class="hint">پس از تأیید، یک job واقعی با ردیابی وضعیت و لاگ آغاز میشود.</p><div id="w-run" class="status">آمادهٔ تولید</div>`;
+}
+
+function actions() {
+  const back = state.step > 1 ? '<button class="btn" data-act="back">بازگشت</button>' : '';
+  const next = state.step < 6 ? '<button class="btn btn-primary" data-act="next">ادامه</button>' : '<button class="btn btn-primary" data-act="generate">تأیید و تولید</button>';
+  return `<div class="modal-actions">${back}${next}</div>`;
+}
+
+function render() {
+  root.innerHTML = `${stepper()}<div>${body()}</div>${actions()}`;
+  root.querySelector('[data-act="back"]')?.addEventListener('click', () => { state.step--; render(); });
+  root.querySelector('[data-act="next"]')?.addEventListener('click', next);
+  root.querySelector('[data-act="generate"]')?.addEventListener('click', generate);
+  root.querySelector('#w-idea')?.addEventListener('input', (e) => {
+    state.idea = e.target.value;
+    clearTimeout(state.suggestTimer);
+    state.suggestTimer = setTimeout(async () => { await suggest(); render(); }, 350);
+  });
+  root.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => {
+    state.typeId = b.dataset.type; state.subtype = null; state.step = 3; render();
+  }));
+  root.querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => {
+    state.subtype = b.dataset.sub; state.step = 4; render(); loadCaps();
+  }));
+  root.querySelectorAll('[data-cap]').forEach((b) => b.addEventListener('change', () => {
+    state.caps = [...root.querySelectorAll('[data-cap]:checked')].map((x) => x.value);
+  }));
+}
+
+async function loadCaps() {
+  const host = root.querySelector('#w-caps');
+  if (!host) return;
+  try {
+    const d = await api(`/api/capabilities?type=${encodeURIComponent(state.typeId)}`);
+    const defaults = (d.capabilities || []).filter((c) => c.default).map((c) => c.id);
+    state.caps = state.caps.length ? state.caps : defaults;
+    host.innerHTML = (d.capabilities || []).map((c) => `
+      <label class="suggestion"><input type="checkbox" data-cap value="${esc(c.id)}" ${state.caps.includes(c.id) ? 'checked' : ''}>
+      <span><strong>${esc(c.name)}</strong><span>${esc(c.description)}</span></span></label>`).join('') || '<p class="hint">قابلیت اختیاری برای این نوع وجود ندارد.</p>';
+    host.querySelectorAll('[data-cap]').forEach((b) => b.addEventListener('change', () => {
+      state.caps = [...host.querySelectorAll('[data-cap]:checked')].map((x) => x.value);
+    }));
+  } catch (e) { host.textContent = e.message; }
+}
+
+async function next() {
+  if (state.step === 1 && !state.idea.trim()) return toast('ایده را بنویسید', 'error');
+  if (state.step === 2 && !state.typeId) return toast('یک پلتفرم انتخاب کنید', 'error');
+  if (state.step === 3 && !state.subtype) return toast('یک نوع انتخاب کنید', 'error');
+  if (state.step === 4) {
+    try {
+      const slug = safeSlug();
+      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', type: 'wordpress' } });
+      state.project = created.project;
+      const d = await api(`/api/projects/${slug}/plan`, { method: 'POST', body: { idea: state.idea, typeId: state.typeId, subtype: state.subtype, capabilities: state.caps, language: 'fa' } });
+      if (!d.ok) throw new Error(d.message);
+      state.plan = d.artifacts?.[0] || null;
+      await api(`/api/projects/${slug}/manifest`, { method: 'PATCH', body: { capabilities: state.caps, subtype: state.subtype } });
+      await import('./projects.js').then((p) => p.load());
+    } catch (e) { return toast(e.message, 'error'); }
+  }
+  state.step++; render();
+}
+
+async function generate() {
+  if (!state.project || !state.plan) return toast('Build Plan آماده نیست', 'error');
+  const host = root.querySelector('#w-run');
+  host.innerHTML = '<span class="spinner"></span>در حال تولید…';
+  try {
+    const r = await api(`/api/projects/${state.project.slug}/generate`, { method: 'POST', body: { approve: true } });
+    if (!r.ok) throw new Error(r.message);
+    host.textContent = `تولید آغاز شد · job ${r.jobId || '—'}`;
+    await import('./projects.js').then((p) => p.load());
+  } catch (e) { host.textContent = `خطا: ${e.message}`; toast(e.message, 'error'); }
+}
+
+export function openWizard() {
+  state.step = 1; state.idea = ''; state.plan = null; state.project = null; state.caps = [];
+  openDrawer('ساخت افزونه با راهنما', '<div id="wizard-root"></div>', async (drawer) => {
+    root = drawer.querySelector('#wizard-root');
+    try { await loadTypes(); render(); } catch (e) { root.textContent = e.message; }
+  });
+}
+
+export function initWizard() {
+  const btn = $('wizard-btn');
+  if (btn) btn.addEventListener('click', openWizard);
+}

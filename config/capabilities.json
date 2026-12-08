@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "capabilities": [
+    { "id": "shortcode", "name": "شورتکد", "description": "ارائهٔ شورتکد قابلاستفاده در نوشتهها.", "icon": "code", "targets": ["wordpress-basic"], "enabled": true, "default": true },
+    { "id": "settings-page", "name": "صفحهٔ تنظیمات", "description": "صفحهٔ تنظیمات با nonce و بررسی capability.", "icon": "settings", "targets": ["wordpress-basic"], "enabled": true, "default": true },
+    { "id": "uninstall-cleanup", "name": "پاکسازی هنگام حذف", "description": "حذف گزینهها و دادهها هنگام uninstall.", "icon": "trash", "targets": ["wordpress-basic"], "enabled": true, "default": true },
+    { "id": "i18n-fa", "name": "بینالمللیسازی فارسی", "description": "آمادهسازی متنها با text domain و ترجمهٔ فارسی.", "icon": "layers", "targets": ["wordpress-basic"], "enabled": true, "default": false }
+  ]
+}

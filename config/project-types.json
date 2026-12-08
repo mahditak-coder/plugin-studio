@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "types": [
+    {
+      "id": "wordpress-basic",
+      "name": "افزونهٔ وردپرس",
+      "description": "افزونهٔ استاندارد وردپرس با شورتکد، صفحهٔ تنظیمات و بستهٔ ZIP.",
+      "icon": "package",
+      "adapter": "wordpress",
+      "keywords": ["وردپرس", "wordpress", "شورتکد", "shortcode", "افزونه", "plugin", "پست", "صفحه"],
+      "subtypes": [
+        { "id": "standard-plugin", "name": "افزونهٔ استاندارد", "enabled": true },
+        { "id": "shortcode-only", "name": "فقط شورتکد", "enabled": true }
+      ],
+      "capabilities": ["shortcode", "settings-page", "uninstall-cleanup", "i18n-fa"],
+      "languages": ["fa", "en"],
+      "previewProvider": "wordpress-playground",
+      "testProvider": "wordpress-php-lint",
+      "packageFormats": ["zip"],
+      "enabled": true,
+      "version": "1.0.0"
+    },
+    {
+      "id": "woocommerce-extension",
+      "name": "افزونهٔ ووکامرس",
+      "description": "افزونههای مربوط به فروشگاه ووکامرس (در نقشهٔ راه).",
+      "icon": "package",
+      "adapter": null,
+      "keywords": ["ووکامرس", "woocommerce", "فروشگاه", "سبد خرید", "محصول"],
+      "subtypes": [{ "id": "simple-extension", "name": "افزونهٔ ساده", "enabled": false }],
+      "capabilities": [],
+      "languages": ["fa", "en"],
+      "previewProvider": null,
+      "testProvider": null,
+      "packageFormats": ["zip"],
+      "enabled": false,
+      "roadmap": true,
+      "version": "0.0.0"
+    },
+    {
+      "id": "browser-extension",
+      "name": "افزونهٔ مرورگر",
+      "description": "افزونههای Chromium/Firefox (در نقشهٔ راه).",
+      "icon": "code",
+      "adapter": null,
+      "keywords": ["مرورگر", "browser", "کروم", "chrome", "firefox", "extension"],
+      "subtypes": [{ "id": "manifest-v3", "name": "Manifest V3", "enabled": false }],
+      "capabilities": [],
+      "languages": ["fa", "en"],
+      "previewProvider": null,
+      "testProvider": null,
+      "packageFormats": ["zip"],
+      "enabled": false,
+      "roadmap": true,
+      "version": "0.0.0"
+    }
+  ]
+}

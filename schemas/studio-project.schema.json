@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plugin-studio.local/schemas/studio-project.schema.json",
+  "title": "StudioProjectManifest",
+  "type": "object",
+  "required": ["schemaVersion", "name", "slug", "target", "status", "generation", "preview", "package"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,48}[a-z0-9]$" },
+    "target": { "type": "string", "minLength": 1 },
+    "subtype": { "type": "string" },
+    "capabilities": { "type": "array", "items": { "type": "string" } },
+    "language": { "type": "string", "enum": ["fa", "en"] },
+    "status": { "type": "string", "enum": ["DRAFT", "PLANNING", "GENERATING", "GENERATED", "VALIDATING", "TESTING", "PREVIEW_READY", "PACKAGING", "READY", "PUBLISHED", "FAILED", "BLOCKED", "CANCELLED", "NEEDS_APPROVAL"] },
+    "adapterVersion": { "type": "string" },
+    "createdAt": { "type": "string" },
+    "updatedAt": { "type": "string" },
+    "generation": {
+      "type": "object",
+      "required": ["sessionId", "lastJobId"],
+      "properties": { "sessionId": { "type": ["string", "null"] }, "lastJobId": { "type": ["string", "null"] } }
+    },
+    "preview": {
+      "type": "object",
+      "required": ["provider", "status"],
+      "properties": { "provider": { "type": ["string", "null"] }, "status": { "type": "string" } }
+    },
+    "package": {
+      "type": "object",
+      "required": ["format", "lastBuild"],
+      "properties": { "format": { "type": "string" }, "lastBuild": { "type": ["string", "null"] } }
+    }
+  }
+}

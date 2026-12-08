@@ -10,6 +10,7 @@ import * as preview from './preview.js';
 import * as tests from './tests.js';
 import * as output from './output.js';
 import { renderInfo } from './info.js';
+import { initWizard } from './wizard.js';
 
 function renderAll() {
   projects.render(); build.render(); files.render(); preview.render(); tests.render();
@@ -25,7 +26,7 @@ async function boot() {
   renderNav();
   initStream();
   projects.initProjects(); build.initBuild(); files.initFiles(); preview.initPreview();
-  tests.initTests(); output.initOutput();
+  tests.initTests(); output.initOutput(); initWizard();
 
   try { applyBrand(await api('/api/brand')); } catch {}
   await refreshHealth();

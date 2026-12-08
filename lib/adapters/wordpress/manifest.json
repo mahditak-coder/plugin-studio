@@ -1,0 +1,12 @@
+{
+  "id": "wordpress",
+  "name": "WordPress Adapter",
+  "version": "1.0.0",
+  "type": "wordpress-basic",
+  "description": "ساخت، اعتبارسنجی، تست، پیشنمایش و بستهبندی افزونهٔ وردپرس.",
+  "template": "templates",
+  "capabilities": ["shortcode", "settings-page", "uninstall-cleanup", "i18n-fa"],
+  "previewProvider": "wordpress-playground",
+  "testProvider": "wordpress-php-lint",
+  "packageFormats": ["zip"]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "echo",
+  "name": "Echo Test Adapter",
+  "version": "0.1.0",
+  "description": "نمونهٔ حداقلی فقط برای تست قرارداد معماری؛ در رجیستری و رابط فعال نیست.",
+  "capabilities": [],
+  "packageFormats": ["zip"]
+}
