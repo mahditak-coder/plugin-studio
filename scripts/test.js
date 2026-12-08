@@ -62,7 +62,7 @@ function scanBadChars() {
 async function main() {
   process.env.PS_SKIP_PROJECT_INSTALL = '1'; // نصب وابستگی پروژه‌ها جداگانه و یک‌بار بررسی می‌شود
   const storeMod = await import('../lib/store.js');
-  for (const p of storeMod.listProjects()) if (/^(brw-|dev-|ai-|fam-|legacy-|tool-|dt-)/.test(p.slug)) { try { storeMod.removeProject(p.slug); } catch {} }
+  for (const p of storeMod.listProjects()) if (/^(brw-|dev-|ai-|fam-|legacy-|tool-|dt-|mb-)/.test(p.slug)) { try { storeMod.removeProject(p.slug); } catch {} }
   const badChars = scanBadChars();
   ok('بدون کاراکتر هانگول/چینی/ژاپنی/سیریلیک/ارمنی در فایل‌ها', badChars.length === 0, badChars.slice(0, 8).join(', '));
   const sm = await import('../lib/core/state-machine.js');
@@ -430,6 +430,55 @@ async function main() {
       ok(`Runner فرمان ناشناخته را رد می‌کند ${rsub}`, badCmd.status === 200 && badCmd.data.status === 'FAIL', badCmd.data.message);
       await call(`/api/projects/${rslug}`, 'DELETE', { confirm: true });
     }
+
+    // ── فاز ۸: خانوادهٔ ربات پیام‌رسان ──
+    const msgType = family.data.types.find((t) => t.id === 'messaging-bot');
+    ok('خانوادهٔ ربات پیام‌رسان فعال است', msgType?.enabled === true && msgType.subtypes.length === 10);
+    const msgCases = [
+      ['یک ربات تلگرام بساز که به /start جواب بدهد، منوی دکمه‌ای داشته باشد و پیام‌های کاربران را برای ادمین بفرستد.', 'bot-basic-reply'],
+      ['یک ربات بله بساز که محصولات من را نشان بدهد، سفارش بگیرد و سفارش را برای ادمین ارسال کند.', 'bot-shop-order'],
+      ['یک ربات تلگرام بساز که کاربران سوال بپرسند و با هوش مصنوعی جواب بگیرند.', 'bot-ai-assistant'],
+      ['یک ربات بساز که فرم ثبت‌نام کلاس را بگیرد و خروجی CSV بدهد.', 'bot-form-quiz'],
+      ['یک ربات مدیریت کانال بساز که پست‌ها را زمان‌بندی کند.', 'bot-channel-manager'],
+      ['یک ربات بله برای عضویت ویژه بساز که تاریخ پایان اشتراک را نگه دارد و یادآوری بفرستد.', 'bot-paid-membership'],
+      ['یک ربات وصل به ووکامرس بساز که وضعیت سفارش را با شماره موبایل اعلام کند.', 'bot-wordpress-bridge'],
+      ['یک ربات ایتا بساز که پیام دریافت کند و جواب ثابت بدهد.', 'bot-basic-reply'],
+    ];
+    for (const [idea, expected] of msgCases) {
+      const s = await call('/api/project-types/suggest?idea=' + encodeURIComponent(idea));
+      ok(`تشخیص ربات «${idea.slice(0, 22)}…»`, s.data.subtypeId === expected, `${s.data.subtypeId} (انتظار: ${expected})`);
+    }
+    const MsgAdapter = (await import('../lib/adapters/messaging-bot/adapter.js')).default;
+    const msgAdapter = new MsgAdapter();
+    ok('providerهای ربات', msgAdapter.getProviders().length === 4 && msgAdapter.getProviders().some((p) => p.id === 'telegram' && p.status === 'SUPPORTED') && msgAdapter.getProviders().find((p) => p.id === 'eitaa').status === 'PARTIAL');
+    for (const st of msgType.subtypes) {
+      const mslug = `mb-${st.id}`.slice(0, 50);
+      const c = await call('/api/projects/create', 'POST', { slug: mslug, name: `آزمون ${st.name}`, target: 'messaging-bot', subtype: st.id, botProvider: 'telegram', botMode: 'polling' });
+      ok(`scaffold ${st.id}`, c.status === 200 && (c.data.files || []).includes('.env.example') && !(c.data.files || []).includes('.env'), c.data.error || `${(c.data.files || []).length} فایل`);
+      if (c.status !== 200) continue;
+      const t = await msgAdapter.test({ slug: mslug, subtype: st.id });
+      ok(`اعتبارسنجی ${st.id}`, t.ok === true, t.message);
+      const meta = await call(`/api/zip/${mslug}?meta=1`);
+      ok(`بسته‌بندی ${st.id}`, meta.status === 200 && (meta.data.artifacts || []).length > 0, (meta.data.artifacts || []).map((a) => a.fileName).join(', '));
+      const art = meta.data.artifacts?.[0];
+      if (art) {
+        const r = await fetch(`${BASE}/api/zip/${mslug}`, { headers: { Cookie: cookie } });
+        const buf = Buffer.from(await r.arrayBuffer());
+        const hash = crypto.createHash('sha256').update(buf).digest('hex');
+        ok(`دانلود ${st.id}`, r.ok && hash === art.sha256 && !buf.includes(Buffer.from('TELEGRAM_BOT_TOKEN=')), `${buf.length} بایت`);
+      }
+      const fixtureRel = msgAdapter.getSubtype(st.id).fixture;
+      const fixture = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'workspace', 'projects', mslug, fixtureRel), 'utf8'));
+      const sim = await call(`/api/projects/${mslug}/simulate`, 'POST', { event: fixture });
+      ok(`شبیه‌سازی ${st.id}`, sim.status === 200 && sim.data.ok === true && (sim.data.replies || []).length > 0, `${(sim.data.replies || []).map((x) => x.text).join(' | ').slice(0, 100)}`);
+      await call(`/api/projects/${mslug}`, 'DELETE', { confirm: true });
+    }
+    await call('/api/projects/create', 'POST', { slug: 'mb-eitaa', name: 'Eitaa', target: 'messaging-bot', subtype: 'bot-basic-reply', botProvider: 'eitaa', botMode: 'polling' });
+    const eitaaT = await msgAdapter.test({ slug: 'mb-eitaa', subtype: 'bot-basic-reply' });
+    ok('Eitaa قابل تنظیم است و PARTIAL', eitaaT.ok === true, eitaaT.message);
+    const eitaaSim = await call('/api/projects/mb-eitaa/simulate', 'POST', { event: { message: { from: { id: 1 }, chat: { id: 1 }, text: '/start' } } });
+    ok('Eitaa بدون endpoint واقعی BLOCKED است', eitaaSim.data.ok === false && eitaaSim.data.status === 'BLOCKED', eitaaSim.data.message);
+    await call('/api/projects/mb-eitaa', 'DELETE', { confirm: true });
 
     // ZIP و SHA برای یک subtype ووکامرس
     await call('/api/projects/create', 'POST', { slug: 'fam-zip-check', name: 'آزمون ZIP', target: 'woocommerce-extension', subtype: 'woocommerce-discount' });

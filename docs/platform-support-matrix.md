@@ -65,6 +65,19 @@
 
 در این خانواده ستون Test دو نوع است: **REAL** یعنی فرمان واقعاً روی دستگاه اجرا می‌شود (Runner یا node:test) و **SIMULATED** یعنی فقط شبیه‌سازی است. برای Action، اجرای محلی با محیط شبیه‌سازی‌شدهٔ Actions انجام می‌شود که معادل اجرای واقعی روی GitHub نیست.
 
+| Messaging Bot | bot-basic-reply | SUPPORTED | SUPPORTED | SUPPORTED | REAL (node:test + simulator) | Chat simulator | SUPPORTED | Termux/VPS/Docker/PM2/GitHub | SUPPORTED | ai-chat (اختیاری) |
+| Messaging Bot | bot-support-desk | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | SUPPORTED | همه (اختیاری) |
+| Messaging Bot | bot-shop-order | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | SUPPORTED | همه (اختیاری) |
+| Messaging Bot | bot-paid-membership | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | PARTIAL (payment) | همه (اختیاری) |
+| Messaging Bot | bot-channel-manager | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | SUPPORTED | همه (اختیاری) |
+| Messaging Bot | bot-group-moderator | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | PARTIAL (provider) | همه (اختیاری) |
+| Messaging Bot | bot-form-quiz | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | SUPPORTED | همه (اختیاری) |
+| Messaging Bot | bot-ai-assistant | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | SUPPORTED | ai-chat/ai-summarize/ai-translate/ai-rewrite/ai-generate |
+| Messaging Bot | bot-file-processor | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | SUPPORTED | همه (اختیاری) |
+| Messaging Bot | bot-wordpress-bridge | SUPPORTED | SUPPORTED | SUPPORTED | REAL | Chat simulator | SUPPORTED | Termux/VPS/Docker | PARTIAL (نیازمند WP واقعی) | همه (اختیاری) |
+
+برای ربات‌ها Test واقعی است (node:test و شبیه‌ساز flow)، اما ارسال واقعی به پیام‌رسان فقط با token معتبر تست می‌شود؛ Bale و Eitaa PARTIAL هستند.
+
 ## چرا PARTIAL و نه SUPPORTED؟
 
 - اجرای واقعی افزونه در مرورگر، VS Code، Obsidian یا Figma در محیط Termux ممکن نیست؛ فقط scaffold/validator/test/package تست شده‌اند.

@@ -66,7 +66,8 @@
         "vscode-extension",
         "obsidian-plugin",
         "figma-plugin",
-        "dev-tooling"
+        "dev-tooling",
+        "messaging-bot"
       ],
       "enabled": true
     },
@@ -894,7 +895,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -918,7 +920,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -942,7 +945,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -966,7 +970,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -990,7 +995,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -1014,7 +1020,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -1038,7 +1045,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -1062,7 +1070,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -1088,7 +1097,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -1114,7 +1124,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "messaging-bot"
       ],
       "enabled": true,
       "group": "ai",
@@ -1414,6 +1425,331 @@
       "permissions": [],
       "risk": "اجرای کد روی دستگاه کاربر",
       "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "bot-commands",
+      "name": "دستورهای ربات",
+      "description": "command handler",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-webhook",
+      "name": "Webhook",
+      "description": "دریافت رویداد از URL",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-polling",
+      "name": "Polling",
+      "description": "دریافت دوره‌ای update",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-inline-keyboard",
+      "name": "کیبورد inline",
+      "description": "دکمه‌های callback",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-reply-keyboard",
+      "name": "کیبورد پاسخ",
+      "description": "دکمه‌های پایین صفحه",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-callback-query",
+      "name": "Callback Query",
+      "description": "پاسخ به دکمه‌ها",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-file-upload",
+      "name": "آپلود فایل",
+      "description": "ارسال فایل",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-file-download",
+      "name": "دریافت فایل",
+      "description": "دریافت و ذخیرهٔ امن",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-admin-panel",
+      "name": "پنل ادمین",
+      "description": "فرمان‌های مدیریتی",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-user-session",
+      "name": "نشست کاربر",
+      "description": "state در JSON",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-rate-limit",
+      "name": "Rate limit",
+      "description": "محدودیت per-user",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-ticketing",
+      "name": "تیکت",
+      "description": "ثبت و پیگیری",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-catalog",
+      "name": "کاتالوگ",
+      "description": "فهرست محصول",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-cart",
+      "name": "سبد خرید",
+      "description": "انتخاب اقلام",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-order-flow",
+      "name": "جریان سفارش",
+      "description": "ثبت اطلاعات مشتری",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-payment-request",
+      "name": "درخواست پرداخت",
+      "description": "وضعیت PARTIAL",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-paid-membership",
+      "name": "عضویت ویژه",
+      "description": "اعتبار و تمدید",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-channel-posting",
+      "name": "انتشار کانال",
+      "description": "post به کانال",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-post-scheduler",
+      "name": "زمان‌بندی پست",
+      "description": "صف انتشار",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-group-moderation",
+      "name": "مدیریت گروه",
+      "description": "ضداسپم و اخطار",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-form-flow",
+      "name": "فرم چندمرحله‌ای",
+      "description": "ذخیرهٔ پاسخ",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-quiz",
+      "name": "آزمون",
+      "description": "پرسش و پاسخ",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-csv-export",
+      "name": "خروجی CSV",
+      "description": "دادهٔ فرم",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-wordpress-api",
+      "name": "WordPress API",
+      "description": "REST امن",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
+    },
+    {
+      "id": "bot-woocommerce-api",
+      "name": "WooCommerce API",
+      "description": "سفارش و وضعیت",
+      "icon": "send",
+      "targets": [
+        "messaging-bot"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "توکن ربات و دادهٔ کاربر",
+      "validator": "lib/adapters/messaging-bot/validators"
     }
   ]
 }

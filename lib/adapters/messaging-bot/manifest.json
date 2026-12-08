@@ -1,0 +1,11 @@
+{
+  "id": "messaging-bot",
+  "name": "Messaging Bot Adapter",
+  "version": "1.0.0",
+  "type": "messaging-bot",
+  "description": "ساخت ربات پیام‌رسان Node.js برای Telegram، Bale، Eitaa و Generic HTTP Webhook.",
+  "capabilities": ["bot-commands", "bot-webhook", "bot-polling", "bot-inline-keyboard", "bot-reply-keyboard", "bot-callback-query", "bot-file-upload", "bot-file-download", "bot-admin-panel", "bot-user-session", "bot-rate-limit", "bot-ticketing", "bot-catalog", "bot-cart", "bot-order-flow", "bot-payment-request", "bot-paid-membership", "bot-channel-posting", "bot-post-scheduler", "bot-group-moderation", "bot-form-flow", "bot-quiz", "bot-csv-export", "bot-wordpress-api", "bot-woocommerce-api", "ai-api"],
+  "previewProvider": "bot-simulator",
+  "testProvider": "messaging-bot-tests",
+  "packageFormats": ["zip"]
+}

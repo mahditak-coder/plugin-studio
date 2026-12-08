@@ -603,6 +603,112 @@
       ],
       "enabled": true,
       "version": "1.0.0"
+    },
+    {
+      "id": "messaging-bot",
+      "name": "ربات پیام‌رسان",
+      "description": "ربات‌ها و اتوماسیون پیام‌رسان‌ها: Telegram، Bale، Eitaa و Generic HTTP Webhook.",
+      "icon": "send",
+      "adapter": "messaging-bot",
+      "keywords": [
+        "ربات",
+        "بات",
+        "تلگرام",
+        "بله",
+        "ایتا",
+        "bot"
+      ],
+      "subtypes": [
+        {
+          "id": "bot-basic-reply",
+          "enabled": true
+        },
+        {
+          "id": "bot-support-desk",
+          "enabled": true
+        },
+        {
+          "id": "bot-shop-order",
+          "enabled": true
+        },
+        {
+          "id": "bot-paid-membership",
+          "enabled": true
+        },
+        {
+          "id": "bot-channel-manager",
+          "enabled": true
+        },
+        {
+          "id": "bot-group-moderator",
+          "enabled": true
+        },
+        {
+          "id": "bot-form-quiz",
+          "enabled": true
+        },
+        {
+          "id": "bot-ai-assistant",
+          "enabled": true
+        },
+        {
+          "id": "bot-file-processor",
+          "enabled": true
+        },
+        {
+          "id": "bot-wordpress-bridge",
+          "enabled": true
+        }
+      ],
+      "capabilities": [
+        "bot-commands",
+        "bot-webhook",
+        "bot-polling",
+        "bot-inline-keyboard",
+        "bot-reply-keyboard",
+        "bot-callback-query",
+        "bot-file-upload",
+        "bot-file-download",
+        "bot-admin-panel",
+        "bot-user-session",
+        "bot-rate-limit",
+        "bot-ticketing",
+        "bot-catalog",
+        "bot-cart",
+        "bot-order-flow",
+        "bot-payment-request",
+        "bot-paid-membership",
+        "bot-channel-posting",
+        "bot-post-scheduler",
+        "bot-group-moderation",
+        "bot-form-flow",
+        "bot-quiz",
+        "bot-csv-export",
+        "bot-wordpress-api",
+        "bot-woocommerce-api",
+        "ai-api",
+        "ai-summarize",
+        "ai-translate",
+        "ai-rewrite",
+        "ai-generate",
+        "ai-chat",
+        "ai-classify",
+        "ai-extract",
+        "ai-vision",
+        "ai-knowledge-base",
+        "ai-actions"
+      ],
+      "languages": [
+        "fa",
+        "en"
+      ],
+      "previewProvider": "bot-simulator",
+      "testProvider": "messaging-bot-tests",
+      "packageFormats": [
+        "zip"
+      ],
+      "enabled": true,
+      "version": "1.0.0"
     }
   ]
 }

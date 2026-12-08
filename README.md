@@ -114,7 +114,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 
 `GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
 
-last `npm test`: **374 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۷: WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، ابزارهای توسعه، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
+last `npm test`: **436 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۷: WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، ابزارهای توسعه، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
 
 ## فاز ۳ — خانوادهٔ WordPress و WooCommerce
 
@@ -345,6 +345,19 @@ VS Marketplace، Open VSX، Obsidian Community Plugins و Figma Community تعر
 - در اجرای کامل `npm test` برای سرعت، نصب پروژه‌ها با `PS_SKIP_PROJECT_INSTALL=1` غیرفعال و جداگانه تست شد؛ وضعیت آن در صورت نبود وابستگی **BLOCKED** با دلیل است.
 
 
+## فاز ۸ — خانوادهٔ ربات پیام‌رسان
+
+Adapter جدید برای ربات‌های Node.js: Telegram، Bale، Eitaa و Generic HTTP Webhook. جزئیات در `docs/messaging-bot-family.md`.
+
+- **۱۰ subtype:** پاسخ‌گوی ساده، پشتیبانی، فروشگاه، عضویت ویژه، مدیر کانال، مدیر گروه، فرم/آزمون، دستیار AI، پردازش فایل و پل وردپرس/ووکامرس.
+- **۴ provider:** Telegram (SUPPORTED)، Bale (PARTIAL)، Eitaa (PARTIAL و configurable)، Generic HTTP Webhook (SUPPORTED).
+- توکن فقط از env/.env محلی؛ `.env` هرگز در ZIP نیست. webhook و polling هم‌زمان فعال نمی‌شوند.
+- شبیه‌ساز چت داخلی event را به flow واقعی پروژه می‌فرستد و پاسخ، دکمه‌ها، session و لاگ provider را نشان می‌دهد.
+- Runner محلی برای `npm test`، `--dry-run`، شبیه‌سازی fixture و polling واقعی (با token) دارد.
+- AI binding به `src/services/ai.js`: کلید فقط از env، بدون کلید BLOCKED و بدون crash.
+- پرداخت بله/ایتا پیاده نشده و BLOCKED اعلام می‌شود؛ هیچ موفقیت ساختگی نداریم.
+
+
 ## اتصال واقعی به OpenCode
 
 روش رسمی از `--help` نسخهٔ 2.4.5 استخراج شد (حدس زده نشده):
@@ -461,7 +474,7 @@ opencode --version
 opencode models
 ```
 
-آخرین اجرای `npm test`: **374 Pass / 0 Fail**.
+آخرین اجرای `npm test`: **436 Pass / 0 Fail**.
 
 **BLOCKED در محیط ساخت:** اجرای مرورگر واقعی، گرفتن screenshot و اندازهگیری دقیق عرض ۳۶۰/۳۹۰/۷۶۸/۱۰۲۴/۱۴۴۰ پیکسل در این محیط Termux میسر نبود. رابط از طریق HTTP و تمام endpointها تست شد، اما بازطراحی بصری در مرورگر گوشی باید توسط کاربر تأیید شود؛ هیچ نتیجهٔ ساختگیای مبنی بر موفقیت بصری ثبت نشده است.
 
