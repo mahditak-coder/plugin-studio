@@ -16,5 +16,11 @@
   },
   "dependencies": {
     "express": "5.2.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.4.5",
+    "web-ext": "^10.9.0"
   }
 }
