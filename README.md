@@ -114,7 +114,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 
 `GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
 
-last `npm test`: **303 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۶: WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
+last `npm test`: **374 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۷: WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، ابزارهای توسعه، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
 
 ## فاز ۳ — خانوادهٔ WordPress و WooCommerce
 
@@ -327,6 +327,24 @@ VS Marketplace، Open VSX، Obsidian Community Plugins و Figma Community تعر
 - `tsc --noEmit` برای پروژه‌های VS Code: **BLOCKED**، چون `node_modules` و `@types/vscode` داخل پروژه نصب نشده‌اند (نصب ابزار در استودیو کافی نیست). دستور: `npm install` در پوشهٔ پروژه.
 
 
+## فاز ۷ — خانوادهٔ ابزارهای توسعه
+
+یک Adapter جدید برای ابزارهای Node.js که برخلاف خانواده‌های قبلی، خروجی‌اش در همین محیط Termux **واقعاً اجرا می‌شود**. جزئیات در `docs/dev-tooling-family.md`.
+
+- **۱۰ subtype:** GitHub Action (JS و Composite)، Workflow Template، gh CLI Extension، Node CLI، ESLint Plugin، Prettier Plugin، Vite Plugin، npm Library و Automation Script.
+- **Runner محلی:** فقط فرمان‌های ثابت از metadata، `spawn` با `shell:false`، محیط از صفر (بدون `.env` استودیو)، timeout ۶۰ ثانیه، سقف خروجی، استریم SSE، توقف درخت پروسه و یک اجرا در هر پروژه.
+- برای اکشن، محیط Actions (INPUT_*، GITHUB_OUTPUT/ENV/SUMMARY/WORKSPACE) شبیه‌سازی و خروجی‌ها خوانده می‌شوند؛ این معادل اجرای واقعی روی GitHub نیست.
+- پنل ترمینال LTR با فونت mono، تأیید فرمان/cwd/متغیرها و نمایش artifactها.
+- **هشدار:** کد روی همین دستگاه اجرا می‌شود؛ جداسازی پوشه sandbox امنیتی نیست.
+
+### رفع BLOCKED ابزاری
+
+- `@types/vscode` و `@types/node` در scaffold هستند و Adapter پیش از typecheck، در نبود `node_modules`، `npm install --no-audit --no-fund` را با `spawn` و `shell:false` داخل پروژه اجرا می‌کند.
+- نتیجهٔ واقعی روی یک پروژهٔ VS Code: نصب ۴ بسته در ۶ ثانیه و **`tsc --noEmit` → PASS بدون خطا**.
+- این مکانیزم عمومی در `lib/adapters/shared/install.js` است و برای بقیهٔ خانواده‌ها هم قابل استفاده است.
+- در اجرای کامل `npm test` برای سرعت، نصب پروژه‌ها با `PS_SKIP_PROJECT_INSTALL=1` غیرفعال و جداگانه تست شد؛ وضعیت آن در صورت نبود وابستگی **BLOCKED** با دلیل است.
+
+
 ## اتصال واقعی به OpenCode
 
 روش رسمی از `--help` نسخهٔ 2.4.5 استخراج شد (حدس زده نشده):
@@ -443,7 +461,7 @@ opencode --version
 opencode models
 ```
 
-آخرین اجرای `npm test`: **303 Pass / 0 Fail**.
+آخرین اجرای `npm test`: **374 Pass / 0 Fail**.
 
 **BLOCKED در محیط ساخت:** اجرای مرورگر واقعی، گرفتن screenshot و اندازهگیری دقیق عرض ۳۶۰/۳۹۰/۷۶۸/۱۰۲۴/۱۴۴۰ پیکسل در این محیط Termux میسر نبود. رابط از طریق HTTP و تمام endpointها تست شد، اما بازطراحی بصری در مرورگر گوشی باید توسط کاربر تأیید شود؛ هیچ نتیجهٔ ساختگیای مبنی بر موفقیت بصری ثبت نشده است.
 

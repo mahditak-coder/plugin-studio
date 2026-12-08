@@ -111,3 +111,9 @@
 .sim-stage { display: flex; justify-content: center; background: #0B0F17; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r-md); overflow: auto; min-height: 320px; }
 .sim-stage iframe { border: 0; background: #fff; border-radius: var(--r-sm); max-width: 100%; }
 @media (min-width: 900px) { .sim-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+
+/* Runner terminal */
+.terminal { background: #05080D; border: 1px solid var(--border); border-radius: var(--r-sm); padding: var(--space-2); height: 300px; overflow: auto; font-family: var(--font-mono); font-size: 12px; color: #C9D1D9; }
+.term-line { white-space: pre-wrap; word-break: break-word; }
+.term-stderr { color: #FDA4AF; }
+.term-system { color: #7DD3FC; border-top: 1px dashed var(--border); margin-top: 4px; padding-top: 4px; }

@@ -1,0 +1,22 @@
+name: '{{NAME}}'
+description: 'شمارش خطوط تغییرات PR و برچسب‌گذاری در صورت بزرگ بودن.'
+author: 'Plugin Studio'
+inputs:
+  max-lines:
+    description: 'حداکثر خطوط مجاز قبل از برچسب large'
+    required: false
+    default: '500'
+  github-token:
+    description: 'توکن GitHub برای برچسب‌گذاری (اختیاری)'
+    required: false
+outputs:
+  changed-lines:
+    description: 'تعداد خطوط تغییرکرده'
+  label:
+    description: 'برچسب پیشنهادی'
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
+branding:
+  icon: 'git-pull-request'
+  color: 'purple'

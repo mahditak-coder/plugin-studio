@@ -1,0 +1,11 @@
+{
+  "id": "dev-tooling",
+  "name": "Developer Tooling Adapter",
+  "version": "1.0.0",
+  "type": "dev-tooling",
+  "description": "ساخت و اجرای واقعی ابزارهای Node.js: GitHub Action، workflow، gh extension، CLI، ESLint/Prettier/Vite plugin و کتابخانهٔ npm.",
+  "capabilities": ["action-inputs-outputs", "action-github-token", "action-artifacts", "action-job-summary", "workflow-matrix", "workflow-release", "cli-args-parsing", "cli-interactive-prompts", "cli-config-file", "cli-update-check", "eslint-rule", "eslint-fixer", "eslint-config-preset", "prettier-parser", "vite-transform", "vite-dev-server-hook", "npm-dual-package", "npm-types", "file-watch", "scheduled-run", "http-client", "github-api", "ai-api"],
+  "previewProvider": "local-runner",
+  "testProvider": "dev-tooling-tests",
+  "packageFormats": ["zip", "npm-tgz"]
+}

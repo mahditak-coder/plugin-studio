@@ -60,8 +60,9 @@ function scanBadChars() {
 }
 
 async function main() {
+  process.env.PS_SKIP_PROJECT_INSTALL = '1'; // نصب وابستگی پروژه‌ها جداگانه و یک‌بار بررسی می‌شود
   const storeMod = await import('../lib/store.js');
-  for (const p of storeMod.listProjects()) if (/^(brw-|dev-|ai-|fam-|legacy-|tool-)/.test(p.slug)) { try { storeMod.removeProject(p.slug); } catch {} }
+  for (const p of storeMod.listProjects()) if (/^(brw-|dev-|ai-|fam-|legacy-|tool-|dt-)/.test(p.slug)) { try { storeMod.removeProject(p.slug); } catch {} }
   const badChars = scanBadChars();
   ok('بدون کاراکتر هانگول/چینی/ژاپنی/سیریلیک/ارمنی در فایل‌ها', badChars.length === 0, badChars.slice(0, 8).join(', '));
   const sm = await import('../lib/core/state-machine.js');
@@ -336,6 +337,7 @@ async function main() {
       ['vscode-extension', 'vscode-command', ['ai-chat'], null],
       ['obsidian-plugin', 'obsidian-command', ['ai-summarize'], null],
       ['figma-plugin', 'figma-layer-manager', ['ai-actions'], null],
+      ['dev-tooling', 'node-cli-tool', ['ai-generate'], null],
     ];
     const aiAdapters = {
       'wordpress-basic': wpAdapter,
@@ -343,6 +345,7 @@ async function main() {
       'vscode-extension': new (await import('../lib/adapters/vscode-extension/adapter.js')).default(),
       'obsidian-plugin': new (await import('../lib/adapters/obsidian-plugin/adapter.js')).default(),
       'figma-plugin': new (await import('../lib/adapters/figma-plugin/adapter.js')).default(),
+      'dev-tooling': new (await import('../lib/adapters/dev-tooling/adapter.js')).default(),
     };
     for (const [target, sub, recipes, browsers] of aiPlatforms) {
       const aslug = `ai-${sub}`.slice(0, 50);
@@ -363,6 +366,69 @@ async function main() {
       const blocked = await call('/api/ai/preview', 'POST', { prompt: 'test' });
       ok(`پیش‌نمایش AI بدون کلید BLOCKED ${sub}`, blocked.data.status === 'BLOCKED', blocked.data.message);
       await call(`/api/projects/${aslug}`, 'DELETE', { confirm: true });
+    }
+
+    // ── فاز ۷: خانوادهٔ ابزارهای توسعه ──
+    const devToolingType = family.data.types.find((t) => t.id === 'dev-tooling');
+    ok('خانوادهٔ ابزارهای توسعه فعال است', devToolingType?.enabled === true && devToolingType.subtypes.length === 10);
+    const dtCases = [
+      ['یک گیت‌هاب اکشن بساز که وقتی PR باز شد، اندازهٔ تغییرات را بشمارد و اگر بیش از ۵۰۰ خط بود برچسب large بزند.', 'github-action-js', null],
+      ['یک workflow بساز که روی هر push تست‌های Node را روی سه نسخه اجرا کند.', 'github-workflow-template', null],
+      ['یک افزونهٔ gh بساز که PRهای باز من را با وضعیت review فهرست کند.', 'gh-cli-extension', null],
+      ['یک ابزار خط فرمان بساز که همهٔ فایل‌های تصویری یک پوشه را به WebP تبدیل کند.', 'node-cli-tool', null],
+      ['یک قانون ESLint بساز که console.log را در فایل‌های غیر تست ممنوع کند و بتواند خودش حذفش کند.', 'eslint-plugin', null],
+      ['یک پلاگین Vite بساز که در زمان build، فایل‌های Markdown را به HTML تبدیل کند.', 'vite-plugin', null],
+      ['یک گیت‌هاب اکشن بساز که توضیح PR را با هوش مصنوعی خلاصه کند و به‌عنوان کامنت بگذارد.', 'github-action-js', 'ai-summarize'],
+      ['یک CLI بساز که از روی git diff، پیام commit پیشنهاد بدهد.', 'node-cli-tool', 'ai-generate'],
+    ];
+    for (const [idea, expectedSub, expectedRecipe] of dtCases) {
+      const s = await call('/api/project-types/suggest?idea=' + encodeURIComponent(idea));
+      const a = await call('/api/ai/suggest?idea=' + encodeURIComponent(idea));
+      const got = (a.data.recipes || []).map((r) => r.id);
+      ok(`تشخیص ابزار توسعه «${idea.slice(0, 22)}…»`, s.data.subtypeId === expectedSub && (!expectedRecipe || got.includes(expectedRecipe)), `${s.data.subtypeId} + ${got.join(',')} (انتظار: ${expectedSub}${expectedRecipe ? ' + ' + expectedRecipe : ''})`);
+    }
+
+    const DevAdapter = (await import('../lib/adapters/dev-tooling/adapter.js')).default;
+    const dtAdapter = new DevAdapter();
+    for (const st of devToolingType.subtypes) {
+      const dtslug = `dt-${st.id}`.slice(0, 50);
+      const c = await call('/api/projects/create', 'POST', { slug: dtslug, name: `آزمون ${st.name}`, target: 'dev-tooling', subtype: st.id });
+      ok(`scaffold ${st.id}`, c.status === 200 && (c.data.files || []).length > 0, c.data.error || `${(c.data.files || []).length} فایل`);
+      if (c.status !== 200) continue;
+      const t = await dtAdapter.test({ slug: dtslug, subtype: st.id });
+      ok(`اعتبارسنجی ${st.id}`, t.ok === true, t.message);
+      const meta = await call(`/api/zip/${dtslug}?meta=1`);
+      ok(`بسته‌بندی ${st.id}`, meta.status === 200 && (meta.data.artifacts || []).length > 0, (meta.data.artifacts || []).map((a) => a.fileName).join(', '));
+      for (const art of (meta.data.artifacts || []).slice(0, 2)) {
+        const r = await fetch(`${BASE}/api/zip/${dtslug}?artifact=${encodeURIComponent(art.fileName)}`, { headers: { Cookie: cookie } });
+        const buf = Buffer.from(await r.arrayBuffer());
+        const hash = crypto.createHash('sha256').update(buf).digest('hex');
+        ok(`دانلود ${st.id} ${art.fileName}`, r.ok && hash === art.sha256 && buf.length === art.bytes, `${buf.length} بایت`);
+      }
+      await call(`/api/projects/${dtslug}`, 'DELETE', { confirm: true });
+    }
+
+    // اجرای واقعی Runner روی سه subtype
+    const runnable = [
+      ['dt-run-cli', 'node-cli-tool', ['help', 'version', 'demo', 'tests']],
+      ['dt-run-lib', 'npm-library', ['build', 'test', 'pack']],
+      ['dt-run-action', 'github-action-js', ['simulate']],
+    ];
+    for (const [rslug, rsub, commandIds] of runnable) {
+      await call('/api/projects/create', 'POST', { slug: rslug, name: `Runner ${rsub}`, target: 'dev-tooling', subtype: rsub });
+      const cmds = await call(`/api/projects/${rslug}/run/commands`);
+      ok(`Runner commands ${rsub}`, cmds.status === 200 && commandIds.every((id) => (cmds.data.commands || []).some((c) => c.id === id)), (cmds.data.commands || []).map((c) => c.id).join(','));
+      for (const id of commandIds) {
+        const r = await call(`/api/projects/${rslug}/run`, 'POST', { commandId: id, confirm: true });
+        ok(`Runner ${rsub}:${id}`, r.status === 200 && r.data.status === 'PASS', `${r.data.status} ${r.data.message || ''}`.slice(0, 120));
+        if (rsub === 'github-action-js' && id === 'simulate') {
+          const outputs = (r.data.details || []).find((d) => d.name === 'outputs');
+          ok('Runner خروجی اکشن را می‌خواند', !!outputs && /changed-lines=\d+/.test(outputs.value), (outputs?.value || '').slice(0, 120));
+        }
+      }
+      const badCmd = await call(`/api/projects/${rslug}/run`, 'POST', { commandId: 'not-allowed', confirm: true });
+      ok(`Runner فرمان ناشناخته را رد می‌کند ${rsub}`, badCmd.status === 200 && badCmd.data.status === 'FAIL', badCmd.data.message);
+      await call(`/api/projects/${rslug}`, 'DELETE', { confirm: true });
     }
 
     // ZIP و SHA برای یک subtype ووکامرس

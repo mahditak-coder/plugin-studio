@@ -3,6 +3,7 @@ import { S, $, esc, icon, api, fmtTime } from './core.js';
 import { toast, statusBadge } from './ui.js';
 import { mountSimulator } from './simulator.js';
 import { mountDevSim } from './devsim.js';
+import { mountTerminal } from './terminal.js';
 
 const ORIGIN = 'https://playground.wordpress.net';
 let client = null, iframe = null, mountedKey = null;
@@ -84,6 +85,7 @@ export function render() {
     if (mountedKey !== key) {
       mountedKey = key;
       if (family === 'browser') mountSimulator($('preview-frame-host'), S.preview);
+      else if (family === 'dev-tooling') mountTerminal($('preview-frame-host'), S.preview);
       else mountDevSim($('preview-frame-host'), S.preview);
     }
   } else {

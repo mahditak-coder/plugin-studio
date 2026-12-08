@@ -65,7 +65,8 @@
         "browser-extension",
         "vscode-extension",
         "obsidian-plugin",
-        "figma-plugin"
+        "figma-plugin",
+        "dev-tooling"
       ],
       "enabled": true
     },
@@ -1127,6 +1128,292 @@
       ],
       "risk": "ارسال داده به سرویس خارجی؛ نیازمند اقدام کاربر و مدیریت timeout/429",
       "validator": "lib/ai/validators"
+    },
+    {
+      "id": "action-inputs-outputs",
+      "name": "ورودی/خروجی اکشن",
+      "description": "تعریف inputs و outputs در action.yml و کد.",
+      "icon": "terminal",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "action-github-token",
+      "name": "توکن GitHub",
+      "description": "استفادهٔ حداقلی از GITHUB_TOKEN.",
+      "icon": "shield",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "action-artifacts",
+      "name": "Artifactهای اکشن",
+      "description": "آپلود خروجی با actions/upload-artifact.",
+      "icon": "upload",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "action-job-summary",
+      "name": "خلاصهٔ Job",
+      "description": "نوشتن در GITHUB_STEP_SUMMARY.",
+      "icon": "file",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "workflow-matrix",
+      "name": "ماتریس workflow",
+      "description": "اجرا روی چند نسخه/سیستم.",
+      "icon": "grid",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "workflow-release",
+      "name": "انتشار workflow",
+      "description": "tag و release خودکار.",
+      "icon": "package",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "cli-args-parsing",
+      "name": "پارس آرگومان",
+      "description": "argv امن با help/version.",
+      "icon": "code",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "cli-interactive-prompts",
+      "name": "پرسش تعاملی",
+      "description": "input تأییدشده در ترمینال.",
+      "icon": "chat",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "cli-config-file",
+      "name": "فایل تنظیمات",
+      "description": "config JSON با validate.",
+      "icon": "settings",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "cli-update-check",
+      "name": "بررسی به‌روزرسانی",
+      "description": "اختیاری و بدون ارسال داده.",
+      "icon": "refresh",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "eslint-rule",
+      "name": "قانون ESLint",
+      "description": "rule با meta معتبر.",
+      "icon": "shield",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "eslint-fixer",
+      "name": "Fixer",
+      "description": "اصلاح خودکار امن.",
+      "icon": "edit",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "eslint-config-preset",
+      "name": "Preset ESLint",
+      "description": "flat config پیشنهادی.",
+      "icon": "layers",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "prettier-parser",
+      "name": "Parser Prettier",
+      "description": "parser/printer برای زبان.",
+      "icon": "code",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "vite-transform",
+      "name": "Vite Transform",
+      "description": "hook تبدیل ماژول.",
+      "icon": "zap",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "vite-dev-server-hook",
+      "name": "Vite Dev Server",
+      "description": "hook سرور توسعه.",
+      "icon": "activity",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "npm-dual-package",
+      "name": "بستهٔ دوگانه",
+      "description": "ESM + CJS با exports map.",
+      "icon": "package",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "npm-types",
+      "name": "Typeها",
+      "description": "فایل d.ts برای کتابخانه.",
+      "icon": "file",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "file-watch",
+      "name": "پایش فایل",
+      "description": "watch تغییرات فایل.",
+      "icon": "eye",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "scheduled-run",
+      "name": "اجرای زمان‌بندی",
+      "description": "cron یا زمان‌بند محلی.",
+      "icon": "clock",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "http-client",
+      "name": "HTTP Client",
+      "description": "درخواست با timeout و خطا.",
+      "icon": "external",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
+    },
+    {
+      "id": "github-api",
+      "name": "GitHub API",
+      "description": "فراخوانی API با توکن.",
+      "icon": "github",
+      "targets": [
+        "dev-tooling"
+      ],
+      "enabled": true,
+      "permissions": [],
+      "risk": "اجرای کد روی دستگاه کاربر",
+      "validator": "lib/adapters/dev-tooling/validators"
     }
   ]
 }

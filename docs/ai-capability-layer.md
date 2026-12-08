@@ -81,3 +81,12 @@ lib/ai/
 ## تست
 
 `npm test` شامل تشخیص recipe، اعتبارسنجی AI برای هر ۶ پلتفرم، ساخت ZIP و بررسی نبود کلید آزمایشی در خروجی است. بخش‌های نیازمند مرورگر یا API واقعی در ماتریس پشتیبانی **PARTIAL/BLOCKED** ثبت شده‌اند.
+
+## Binding ابزارهای توسعه
+
+`lib/ai/bindings/dev-tooling.js` در این حالت:
+
+- کلید را فقط از `PS_AI_API_KEY` یا `~/.config/<slug>/config.json` با permission ۶۰۰ می‌خواند و permission نامناسب را رد می‌کند.
+- در GitHub Action، کلید از input/secrets گرفته و با `core.setSecret` ماسک می‌شود و در لاگ چاپ نمی‌گردد.
+- گزینهٔ `--no-ai` در CLI وجود دارد.
+- فایل تنظیمات واقعی (`config.json`) نباید در مخزن باشد؛ فقط `config.example.json` مجاز است.

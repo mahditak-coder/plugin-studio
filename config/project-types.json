@@ -495,6 +495,114 @@
       ],
       "enabled": true,
       "version": "1.0.0"
+    },
+    {
+      "id": "dev-tooling",
+      "name": "Developer Tooling",
+      "description": "خانوادهٔ ابزارهای توسعه: GitHub Action، workflow، gh extension، CLI، ESLint/Prettier/Vite plugin، npm library و اتوماسیون Node.",
+      "icon": "terminal",
+      "adapter": "dev-tooling",
+      "keywords": [
+        "ابزار خط فرمان",
+        "CLI",
+        "گیت‌هاب اکشن",
+        "workflow",
+        "ESLint",
+        "prettier",
+        "vite",
+        "کتابخانه",
+        "npm",
+        "اسکریپت اتوماسیون"
+      ],
+      "subtypes": [
+        {
+          "id": "github-action-js",
+          "enabled": true
+        },
+        {
+          "id": "github-action-composite",
+          "enabled": true
+        },
+        {
+          "id": "github-workflow-template",
+          "enabled": true
+        },
+        {
+          "id": "gh-cli-extension",
+          "enabled": true
+        },
+        {
+          "id": "node-cli-tool",
+          "enabled": true
+        },
+        {
+          "id": "eslint-plugin",
+          "enabled": true
+        },
+        {
+          "id": "prettier-plugin",
+          "enabled": true
+        },
+        {
+          "id": "vite-plugin",
+          "enabled": true
+        },
+        {
+          "id": "npm-library",
+          "enabled": true
+        },
+        {
+          "id": "node-automation-script",
+          "enabled": true
+        }
+      ],
+      "capabilities": [
+        "action-inputs-outputs",
+        "action-github-token",
+        "action-artifacts",
+        "action-job-summary",
+        "workflow-matrix",
+        "workflow-release",
+        "cli-args-parsing",
+        "cli-interactive-prompts",
+        "cli-config-file",
+        "cli-update-check",
+        "eslint-rule",
+        "eslint-fixer",
+        "eslint-config-preset",
+        "prettier-parser",
+        "vite-transform",
+        "vite-dev-server-hook",
+        "npm-dual-package",
+        "npm-types",
+        "file-watch",
+        "scheduled-run",
+        "http-client",
+        "github-api",
+        "ai-api",
+        "ai-summarize",
+        "ai-translate",
+        "ai-rewrite",
+        "ai-generate",
+        "ai-chat",
+        "ai-classify",
+        "ai-extract",
+        "ai-vision",
+        "ai-knowledge-base",
+        "ai-actions"
+      ],
+      "languages": [
+        "fa",
+        "en"
+      ],
+      "previewProvider": "local-runner",
+      "testProvider": "dev-tooling-tests",
+      "packageFormats": [
+        "zip",
+        "npm-tgz"
+      ],
+      "enabled": true,
+      "version": "1.0.0"
     }
   ]
 }

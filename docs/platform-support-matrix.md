@@ -52,6 +52,19 @@
 | Figma | figma-widget-basic | SUPPORTED | SUPPORTED | SUPPORTED | SUPPORTED | BLOCKED | BLOCKED (build) | Figma Community | PARTIAL | همه (اختیاری) |
 | Figma | figma-ai-assistant | SUPPORTED | SUPPORTED | SUPPORTED | SUPPORTED | شبیه‌ساز UI | SUPPORTED | Figma Community | PARTIAL | ai-chat (میانبر) |
 
+| Dev Tooling | github-action-js | SUPPORTED | SUPPORTED | SUPPORTED | REAL (Runner + Actions sim) | Runner (Actions sim) | SUPPORTED | GitHub Marketplace | SUPPORTED |
+| Dev Tooling | github-action-composite | SUPPORTED | SUPPORTED | SUPPORTED | REAL (Runner + Actions sim) | Runner (Actions sim) | SUPPORTED | GitHub Marketplace | SUPPORTED |
+| Dev Tooling | github-workflow-template | SUPPORTED | SUPPORTED | SUPPORTED | REAL (YAML validate) | Runner | SUPPORTED | GitHub Marketplace | SUPPORTED |
+| Dev Tooling | gh-cli-extension | SUPPORTED | SUPPORTED | SUPPORTED | REAL (Runner) | Runner | SUPPORTED | gh extension | PARTIAL |
+| Dev Tooling | node-cli-tool | SUPPORTED | SUPPORTED | SUPPORTED | REAL (Runner + node:test) | Runner | SUPPORTED | npm | SUPPORTED |
+| Dev Tooling | eslint-plugin | SUPPORTED | SUPPORTED | SUPPORTED | REAL اگر eslint نصب شود، وگرنه BLOCKED | Runner | SUPPORTED | npm | PARTIAL |
+| Dev Tooling | prettier-plugin | SUPPORTED | SUPPORTED | SUPPORTED | REAL اگر prettier نصب شود، وگرنه BLOCKED | Runner | SUPPORTED | npm | PARTIAL |
+| Dev Tooling | vite-plugin | SUPPORTED | SUPPORTED | SUPPORTED | REAL اگر vite نصب شود، وگرنه BLOCKED | Runner | SUPPORTED | npm | PARTIAL |
+| Dev Tooling | npm-library | SUPPORTED | SUPPORTED | SUPPORTED | REAL (node:test + npm pack) | Runner | SUPPORTED | npm | SUPPORTED |
+| Dev Tooling | node-automation-script | SUPPORTED | SUPPORTED | SUPPORTED | REAL (Runner + node:test) | Runner | SUPPORTED | npm | SUPPORTED |
+
+در این خانواده ستون Test دو نوع است: **REAL** یعنی فرمان واقعاً روی دستگاه اجرا می‌شود (Runner یا node:test) و **SIMULATED** یعنی فقط شبیه‌سازی است. برای Action، اجرای محلی با محیط شبیه‌سازی‌شدهٔ Actions انجام می‌شود که معادل اجرای واقعی روی GitHub نیست.
+
 ## چرا PARTIAL و نه SUPPORTED؟
 
 - اجرای واقعی افزونه در مرورگر، VS Code، Obsidian یا Figma در محیط Termux ممکن نیست؛ فقط scaffold/validator/test/package تست شده‌اند.

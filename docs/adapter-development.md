@@ -183,3 +183,17 @@ out.checks.push(...validateProject({ slug, platform: 'vscode', recipes: (m?.capa
 5. اگر پلتفرم جدید است، در `lib/ai/registry.js` تابع `platformForProject` را گسترش دهید.
 6. capabilityهای recipe را در `config/capabilities.json` (با `group: "ai"`) و در `capabilities` نوع مربوطه اضافه کنید.
 7. `npm test` را اجرا کنید؛ validatorهای مشترک timeout، خطاهای 401/429/5xx، حالت بدون کلید، نبود کلید hardcode، لایهٔ ممنوع، دامنهٔ provider و متن حریم خصوصی را بررسی می‌کنند.
+
+## استفاده از Runner عمومی
+
+Runner خانوادهٔ ابزارهای توسعه در `lib/adapters/dev-tooling/runner/` است و هر Adapter دیگری می‌تواند از الگوی آن استفاده کند:
+
+```js
+import { getCommands, run, stop } from '../dev-tooling/runner/index.js';
+// در adapter:
+getRunCommands(slug) { return getCommands(slug); }
+run(args) { return run(args); }
+stopRun(slug) { return stop(slug); }
+```
+
+فرمان‌ها فقط از metadata ثابت می‌آیند (`commands` در subtypes.js)، محیط فرزند از صفر ساخته می‌شود، و توقف از طریق Job Manager درخت پروسه را می‌کشد. مسیرهای `/api/projects/:slug/run*` عمومی‌اند و در صورت وجود متدهای `run`/`stopRun` روی هر Adapter کار می‌کنند.

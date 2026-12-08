@@ -1,0 +1,27 @@
+name: '{{NAME}}'
+description: 'اکشن composite نمونه با stepهای shell.'
+inputs:
+  message:
+    description: 'پیام برای چاپ'
+    required: false
+    default: 'سلام از {{NAME}}'
+outputs:
+  printed:
+    description: 'پیام چاپ‌شده'
+runs:
+  using: 'composite'
+  steps:
+    - name: چاپ پیام
+      shell: bash
+      run: |
+        set -euo pipefail
+        msg="${{ inputs.message }}"
+        echo "$msg"
+        echo "printed=$msg" >> "$GITHUB_OUTPUT"
+    - name: خلاصه
+      shell: bash
+      run: |
+        echo "## اجرا شد: ${{ inputs.message }}" >> "$GITHUB_STEP_SUMMARY"
+branding:
+  icon: 'terminal'
+  color: 'blue'
