@@ -62,7 +62,10 @@
       "icon": "zap",
       "targets": [
         "wordpress-basic",
-        "browser-extension"
+        "browser-extension",
+        "vscode-extension",
+        "obsidian-plugin",
+        "figma-plugin"
       ],
       "enabled": true
     },
@@ -402,6 +405,482 @@
         "browser-extension"
       ],
       "enabled": true
+    },
+    {
+      "id": "command-palette",
+      "name": "Command Palette",
+      "description": "ثبت فرمان در پالت فرمان‌ها",
+      "icon": "terminal",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "دسترسی به commandها",
+      "validator": "adapter"
+    },
+    {
+      "id": "activity-bar",
+      "name": "Activity Bar",
+      "description": "آیکون در نوار فعالیت",
+      "icon": "grid",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نمایش در نوار کناری",
+      "validator": "adapter"
+    },
+    {
+      "id": "tree-view",
+      "name": "Tree View",
+      "description": "نمای درختی در سایدبار",
+      "icon": "folder",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "خواندن محدود workspace",
+      "validator": "adapter"
+    },
+    {
+      "id": "webview-panel",
+      "name": "Webview Panel",
+      "description": "پنل HTML/CSS/JS داخل ادیتور",
+      "icon": "layers",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "CSP سخت‌گیرانه",
+      "validator": "adapter"
+    },
+    {
+      "id": "language-completion",
+      "name": "Completion",
+      "description": "تکمیل خودکار کد",
+      "icon": "code",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "پردازش فایل بزرگ",
+      "validator": "adapter"
+    },
+    {
+      "id": "hover-provider",
+      "name": "Hover",
+      "description": "اطلاعات روی hover",
+      "icon": "info",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نمایش دادهٔ فایل",
+      "validator": "adapter"
+    },
+    {
+      "id": "diagnostics",
+      "name": "Diagnostics",
+      "description": "خطاها و هشدارهای کد",
+      "icon": "warning",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "مصرف منابع",
+      "validator": "adapter"
+    },
+    {
+      "id": "formatter",
+      "name": "Formatter",
+      "description": "قالب‌بندی سند",
+      "icon": "edit",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "تغییر فایل با فرمت",
+      "validator": "adapter"
+    },
+    {
+      "id": "code-actions",
+      "name": "Code Actions",
+      "description": "اقدام‌های اصلاحی",
+      "icon": "zap",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "اجرای تغییر",
+      "validator": "adapter"
+    },
+    {
+      "id": "snippets",
+      "name": "Snippets",
+      "description": "بستهٔ قطعه‌کد",
+      "icon": "file",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "بدنهٔ snippet",
+      "validator": "adapter"
+    },
+    {
+      "id": "color-theme",
+      "name": "Color Theme",
+      "description": "تم رنگی",
+      "icon": "eye",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "فقط دادهٔ رنگ",
+      "validator": "adapter"
+    },
+    {
+      "id": "workspace-access",
+      "name": "Workspace Access",
+      "description": "خواندن workspace",
+      "icon": "folder",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نشت اطلاعات فایل",
+      "validator": "adapter"
+    },
+    {
+      "id": "file-system-access",
+      "name": "File System Access",
+      "description": "دسترسی فایل با API رسمی",
+      "icon": "file",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نوشتن فایل",
+      "validator": "adapter"
+    },
+    {
+      "id": "secret-storage",
+      "name": "Secret Storage",
+      "description": "نگهداری کلید در SecretStorage",
+      "icon": "shield",
+      "targets": [
+        "vscode-extension"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "ذخیرهٔ کلید",
+      "validator": "adapter"
+    },
+    {
+      "id": "vault-read",
+      "name": "Vault Read",
+      "description": "خواندن یادداشت‌های vault",
+      "icon": "folder",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نشت محتوا",
+      "validator": "adapter"
+    },
+    {
+      "id": "vault-write",
+      "name": "Vault Write",
+      "description": "نوشتن در vault",
+      "icon": "edit",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "تغییر دادهٔ کاربر",
+      "validator": "adapter"
+    },
+    {
+      "id": "editor-selection",
+      "name": "Editor Selection",
+      "description": "متن انتخاب‌شده",
+      "icon": "code",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "تغییر متن",
+      "validator": "adapter"
+    },
+    {
+      "id": "custom-view",
+      "name": "Custom View",
+      "description": "نمای سفارشی جانبی",
+      "icon": "layers",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نمایش داده",
+      "validator": "adapter"
+    },
+    {
+      "id": "settings-tab",
+      "name": "Settings Tab",
+      "description": "صفحهٔ تنظیمات افزونه",
+      "icon": "settings",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نمایش کلید",
+      "validator": "adapter"
+    },
+    {
+      "id": "frontmatter",
+      "name": "Frontmatter",
+      "description": "پردازش متادیتای یادداشت",
+      "icon": "file",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "بازنویسی فایل",
+      "validator": "adapter"
+    },
+    {
+      "id": "tags-links",
+      "name": "Tags & Links",
+      "description": "تحلیل تگ و لینک",
+      "icon": "activity",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "خواندن metadata",
+      "validator": "adapter"
+    },
+    {
+      "id": "daily-notes",
+      "name": "Daily Notes",
+      "description": "یادداشت روزانه",
+      "icon": "clock",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "ساخت فایل",
+      "validator": "adapter"
+    },
+    {
+      "id": "markdown-processing",
+      "name": "Markdown Processing",
+      "description": "پردازش مارک‌داون",
+      "icon": "code",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "تغییر محتوا",
+      "validator": "adapter"
+    },
+    {
+      "id": "ribbon-icon",
+      "name": "Ribbon Icon",
+      "description": "آیکون در ribbon",
+      "icon": "grid",
+      "targets": [
+        "obsidian-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "دسترسی سریع",
+      "validator": "adapter"
+    },
+    {
+      "id": "selection-access",
+      "name": "Selection Access",
+      "description": "خواندن انتخاب Figma",
+      "icon": "code",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نشت طراحی",
+      "validator": "adapter"
+    },
+    {
+      "id": "node-create",
+      "name": "Node Create",
+      "description": "ساخت node در Figma",
+      "icon": "plus",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "تغییر سند",
+      "validator": "adapter"
+    },
+    {
+      "id": "node-update",
+      "name": "Node Update",
+      "description": "تغییر nodeهای Figma",
+      "icon": "edit",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "تغییر سند",
+      "validator": "adapter"
+    },
+    {
+      "id": "layer-management",
+      "name": "Layer Management",
+      "description": "مدیریت لایه‌ها",
+      "icon": "layers",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "تغییر ساختار",
+      "validator": "adapter"
+    },
+    {
+      "id": "plugin-ui",
+      "name": "Plugin UI",
+      "description": "رابط HTML افزونه",
+      "icon": "grid",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "پیام postMessage",
+      "validator": "adapter"
+    },
+    {
+      "id": "design-tokens",
+      "name": "Design Tokens",
+      "description": "رنگ/تایپوگرافی/spacing",
+      "icon": "activity",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "خواندن استایل",
+      "validator": "adapter"
+    },
+    {
+      "id": "asset-export",
+      "name": "Asset Export",
+      "description": "خروجی asset",
+      "icon": "download",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "خروجی فایل",
+      "validator": "adapter"
+    },
+    {
+      "id": "client-storage",
+      "name": "Client Storage",
+      "description": "ذخیره در Figma",
+      "icon": "package",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "نگهداری کلید",
+      "validator": "adapter"
+    },
+    {
+      "id": "network-access",
+      "name": "Network Access",
+      "description": "دسترسی شبکه در Figma",
+      "icon": "external",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "ارسال داده بیرون",
+      "validator": "adapter"
+    },
+    {
+      "id": "figma-widget",
+      "name": "Figma Widget",
+      "description": "ساختار Widget",
+      "icon": "grid",
+      "targets": [
+        "figma-plugin"
+      ],
+      "enabled": true,
+      "dependency": [],
+      "permissions": [],
+      "risk": "API جدا",
+      "validator": "adapter"
     }
   ]
 }

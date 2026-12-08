@@ -1,0 +1,6 @@
+/* استایل مشترک افزونهٔ {{NAME}} */
+.plugin-studio-panel { padding: 12px; }
+.plugin-studio-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--background-modifier-border); }
+.plugin-studio-mono { font-family: var(--font-monospace); direction: ltr; text-align: left; font-size: 12px; }
+.plugin-studio-muted { color: var(--text-muted); font-size: 12px; }
+.plugin-studio-danger { color: var(--text-error); }

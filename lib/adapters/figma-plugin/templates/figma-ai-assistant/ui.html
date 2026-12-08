@@ -1,0 +1,25 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>
+body{font:12px Vazirmatn,Tahoma,sans-serif;margin:0;padding:12px;background:var(--figma-color-bg);color:var(--figma-color-text)}
+input,textarea,button{width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font:inherit}textarea{min-height:90px}
+button{background:var(--figma-color-bg-brand);color:var(--figma-color-text-onbrand);border:0;border-radius:6px}
+pre{background:var(--figma-color-bg-secondary);padding:8px;border-radius:6px;white-space:pre-wrap;max-height:160px;overflow:auto}
+.warn{color:var(--figma-color-text-danger);font-size:11px}.ok{color:var(--figma-color-text-success)}
+</style></head><body>
+<h3>{{NAME}}</h3>
+<p id="key-state" class="warn">وضعیت کلید: نامشخص</p>
+<input id="key" type="password" autocomplete="off" dir="ltr" placeholder="کلید API (فقط یک بار)">
+<button id="save">ذخیرهٔ کلید</button>
+<textarea id="text" maxlength="8000" placeholder="متن برای خلاصه‌سازی…"></textarea>
+<button id="go">خلاصه</button>
+<pre id="out"></pre>
+<script>
+ const out=document.getElementById('out');
+ window.onmessage=(event)=>{const msg=event.data.pluginMessage;if(!msg||typeof msg.type!=='string')return;
+  switch(msg.type){
+   case 'key-status':{const el=document.getElementById('key-state');el.textContent='وضعیت کلید: '+(msg.hasKey?'ذخیره شده':'تنظیم نشده');el.className=msg.hasKey?'ok':'warn';break;}
+   case 'result':out.textContent=String(msg.text||'').slice(0,4000);break;
+   case 'error':out.textContent='خطا: '+String(msg.text||'').slice(0,400);break;
+   default:break;}};
+ document.getElementById('save').addEventListener('click',()=>{const key=document.getElementById('key').value.trim();if(!key)return;parent.postMessage({pluginMessage:{type:'save-key',key}},'*');document.getElementById('key').value='';});
+ document.getElementById('go').addEventListener('click',()=>{const text=document.getElementById('text').value.trim();if(!text)return;out.textContent='در حال ارسال…';parent.postMessage({pluginMessage:{type:'generate',text}},'*');});
+</script></body></html>

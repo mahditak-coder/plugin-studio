@@ -1,0 +1,22 @@
+{
+  "$schema": "vscode://schemas/color-theme",
+  "name": "Plugin Studio Dark",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#070A0F",
+    "editor.foreground": "#F4F7FB",
+    "activityBar.background": "#0D121C",
+    "sideBar.background": "#0D121C",
+    "statusBar.background": "#7C5CFC",
+    "statusBar.foreground": "#FFFFFF",
+    "editorLineNumber.foreground": "#65748B",
+    "editorCursor.foreground": "#22D3EE"
+  },
+  "tokenColors": [
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#65748B", "fontStyle": "italic" } },
+    { "scope": ["keyword", "storage.type"], "settings": { "foreground": "#C4B5FD" } },
+    { "scope": ["string"], "settings": { "foreground": "#7DD3FC" } },
+    { "scope": ["constant.numeric"], "settings": { "foreground": "#FCD34D" } },
+    { "scope": ["entity.name.function"], "settings": { "foreground": "#22D3EE" } }
+  ]
+}

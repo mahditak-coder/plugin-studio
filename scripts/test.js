@@ -35,7 +35,7 @@ async function startServer() {
 
 // تست دائمی: هیچ کاراکتر هانگول/چینی/ژاپنی/سیریلیک/ارمنی در فایل‌های پروژه نباشد.
 function scanBadChars() {
-  const bad = /[\u0400-\u04FF\u0530-\u058F\u1100-\u11FF\u3000-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+  const bad = /[\u0400-\u04FF\u0530-\u058F\u1100-\u11FF\u3000-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uFFFD]/;
   const skip = new Set(['node_modules', '.git', 'workspace']);
   const hits = [];
   const walk = (dir) => {
@@ -250,6 +250,55 @@ async function main() {
     const spPlan = await call(`/api/projects/${spSlug}/plan`, 'POST', { idea: 'پنل کناری', typeId: 'browser-extension', subtype: 'browser-side-panel', capabilities: ['side-panel'], browsers: ['firefox'] });
     ok('پنل کناری فقط با Firefox مسدود می‌شود', spPlan.data?.status === 'BLOCKED', spPlan.data?.message);
     await call(`/api/projects/${spSlug}`, 'DELETE', { confirm: true });
+
+    // ── فاز ۵: VS Code، Obsidian، Figma ──
+    const devCases = [
+      ['vscode-extension', [
+        ['یک افزونه VS Code بساز که متن انتخاب‌شده را به یک فایل Markdown تبدیل کند.', 'vscode-command'],
+        ['یک سایدبار VS Code بساز که فایل‌های TODO پروژه را فهرست کند.', 'vscode-sidebar'],
+        ['یک دستیار هوش مصنوعی VS Code بساز که خطاهای فایل فعال را توضیح بدهد.', 'vscode-ai-assistant'],
+      ]],
+      ['obsidian-plugin', [
+        ['یک افزونه Obsidian بساز که frontmatter یادداشت‌های انتخاب‌شده را مرتب کند.', 'obsidian-note-processor'],
+        ['یک ابزار Obsidian بساز که یادداشت روزانه را از یک قالب ایجاد کند.', 'obsidian-daily-note-tool'],
+        ['یک دستیار Obsidian بساز که یادداشت فعال را خلاصه کند.', 'obsidian-ai-assistant'],
+      ]],
+      ['figma-plugin', [
+        ['یک افزونه Figma بساز که نام لایه‌های انتخاب‌شده را استاندارد کند.', 'figma-layer-manager'],
+        ['یک ابزار Figma بساز که design tokenهای رنگ را استخراج کند.', 'figma-design-token-tool'],
+        ['یک افزونه Figma بساز که برای کارت‌های انتخاب‌شده متن نمونه تولید کند.', 'figma-content-generator'],
+      ]],
+    ];
+    for (const [typeId, cases] of devCases) {
+      const type = family.data.types.find((t) => t.id === typeId);
+      ok(`خانوادهٔ ${typeId} فعال است`, type?.enabled === true && type.adapter && type.subtypes.length > 0, `${type?.subtypes?.length} subtype`);
+      for (const [idea, expected] of cases) {
+        const s = await call('/api/project-types/suggest?idea=' + encodeURIComponent(idea));
+        ok(`پیشنهاد ${typeId} برای «${idea.slice(0, 22)}…»`, s.data.subtypeId === expected, `${s.data.subtypeId} (انتظار: ${expected})`);
+      }
+      const AdapterClass = (await import(typeId === 'vscode-extension' ? '../lib/adapters/vscode-extension/adapter.js' : typeId === 'obsidian-plugin' ? '../lib/adapters/obsidian-plugin/adapter.js' : '../lib/adapters/figma-plugin/adapter.js')).default;
+      const devAdapter = new AdapterClass();
+      for (const st of type.subtypes) {
+        const dslug = `dev-${st.id}`.slice(0, 50);
+        const c = await call('/api/projects/create', 'POST', { slug: dslug, name: `آزمون ${st.name}`, target: typeId, subtype: st.id });
+        ok(`scaffold ${st.id}`, c.status === 200 && (c.data.files || []).length > 0, `${(c.data.files || []).length} فایل`);
+        const t = await devAdapter.test({ slug: dslug, subtype: st.id });
+        ok(`تست ${st.id}`, t.ok === true, t.message);
+        const meta = await call(`/api/zip/${dslug}?meta=1`);
+        const blockedWidget = st.id === 'figma-widget-basic';
+        ok(`بسته‌بندی ${st.id}`, blockedWidget ? meta.status === 400 : (meta.status === 200 && (meta.data.artifacts || []).length > 0),
+          blockedWidget ? 'BLOCKED مورد انتظار (Widget نیازمند build)' : (meta.data.artifacts || []).map((a) => a.fileName).join(', '));
+        if (!blockedWidget && meta.status === 200) {
+          for (const art of meta.data.artifacts) {
+            const r = await fetch(`${BASE}/api/zip/${dslug}`, { headers: { Cookie: cookie } });
+            const buf = Buffer.from(await r.arrayBuffer());
+            const hash = crypto.createHash('sha256').update(buf).digest('hex');
+            ok(`دانلود ${st.id} ${art.fileName}`, r.ok && buf.subarray(0, 2).toString() === 'PK' && hash === art.sha256, `${buf.length} بایت`);
+          }
+        }
+        await call(`/api/projects/${dslug}`, 'DELETE', { confirm: true });
+      }
+    }
 
     // ZIP و SHA برای یک subtype ووکامرس
     await call('/api/projects/create', 'POST', { slug: 'fam-zip-check', name: 'آزمون ZIP', target: 'woocommerce-extension', subtype: 'woocommerce-discount' });

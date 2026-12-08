@@ -2,7 +2,7 @@
 import { S, $, esc, icon, api } from './core.js';
 import { openDrawer, toast } from './ui.js';
 
-const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, browsers: ['chrome'], caps: [], plan: null, project: null, suggestion: null };
+const state = { step: 1, idea: '', types: [], typeId: null, subtype: null, browsers: ['chrome'], caps: [], plan: null, project: null, suggestion: null, language: 'js' };
 const TITLES = ['ایده', 'پلتفرم', 'نوع افزونه', 'قابلیتها', 'Build Plan', 'تولید'];
 let root = null;
 
@@ -44,7 +44,7 @@ function body() {
       ${icon(x.icon || 'package')}<span><strong>${esc(x.name)}</strong><span>${esc(x.description)}${x.enabled === false ? ' · بهزودی' : ''}</span></span></button>`).join('')}</div>`;
   if (state.step === 3) return `<div class="grid">${(t?.subtypes || []).map((s) => `
     <button class="suggestion" data-sub="${esc(s.id)}" ${s.enabled === false ? 'disabled' : ''}>
-      ${icon('layers')}<span><strong>${esc(s.name || s.id)}</strong><span>${esc(s.description || (s.enabled === false ? 'به‌زودی' : 'زیرنوع فعال'))}${s.dependencies?.length ? ' · نیازمند: ' + esc(s.dependencies.join('، ')) : ''}</span></span></button>`).join('')}</div>${browserSection()}`;
+      ${icon('layers')}<span><strong>${esc(s.name || s.id)}</strong><span>${esc(s.description || (s.enabled === false ? 'به‌زودی' : 'زیرنوع فعال'))}${s.dependencies?.length ? ' · نیازمند: ' + esc(s.dependencies.join('، ')) : ''}</span></span></button>`).join('')}</div>${browserSection()}${languageSection()}`;
   if (state.step === 4) return `<div class="grid" id="w-caps">در حال بارگیری قابلیت‌ها…</div>`;
   if (state.step === 5) {
     const p = state.plan || {};
@@ -80,6 +80,14 @@ function browserSection() {
   </div>`;
 }
 
+function languageSection() {
+  const langs = type()?.codeLanguages || [];
+  if (langs.length < 2) return '';
+  return `<div class="card" style="margin-top:12px"><div class="card-title" style="margin-bottom:8px">زبان پروژه</div>
+    <select id="w-language" class="select">${langs.map((l) => `<option value="${l}" ${state.language === l ? 'selected' : ''}>${l === 'ts' ? 'TypeScript' : 'JavaScript'}</option>`).join('')}</select>
+    <p class="hint">خروجی اجرایی آماده می‌ماند؛ فایل TypeScript برای توسعهٔ تایپ‌شده اضافه می‌شود.</p></div>`;
+}
+
 function actions() {
   const back = state.step > 1 ? '<button class="btn" data-act="back">بازگشت</button>' : '';
   const next = state.step < 6 ? '<button class="btn btn-primary" data-act="next">ادامه</button>' : '<button class="btn btn-primary" data-act="generate">تأیید و تولید</button>';
@@ -99,6 +107,7 @@ function render() {
   root.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => {
     state.typeId = b.dataset.type; state.subtype = null; state.step = 3; render();
   }));
+  root.querySelector('#w-language')?.addEventListener('change', (e) => { state.language = e.target.value; });
   root.querySelectorAll('[data-browser]').forEach((b) => b.addEventListener('change', () => {
     state.browsers = [...root.querySelectorAll('[data-browser]:checked')].map((x) => x.value);
     render();
@@ -136,12 +145,12 @@ async function next() {
   if (state.step === 4) {
     try {
       const slug = safeSlug();
-      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', target: state.typeId, subtype: state.subtype, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
+      const created = await api('/api/projects/create', { method: 'POST', body: { slug, name: state.idea.slice(0, 60) || 'افزونهٔ جدید', target: state.typeId, subtype: state.subtype, language: state.language, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       state.project = created.project;
-      const d = await api(`/api/projects/${slug}/plan`, { method: 'POST', body: { idea: state.idea, typeId: state.typeId, subtype: state.subtype, capabilities: state.caps, language: 'fa', ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
+      const d = await api(`/api/projects/${slug}/plan`, { method: 'POST', body: { idea: state.idea, typeId: state.typeId, subtype: state.subtype, capabilities: state.caps, language: state.language, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       if (!d.ok) throw new Error(d.message);
       state.plan = d.artifacts?.[0] || null;
-      await api(`/api/projects/${slug}/manifest`, { method: 'PATCH', body: { capabilities: state.caps, subtype: state.subtype, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
+      await api(`/api/projects/${slug}/manifest`, { method: 'PATCH', body: { capabilities: state.caps, subtype: state.subtype, language: state.language, ...(state.typeId === 'browser-extension' ? { browsers: state.browsers } : {}) } });
       await import('./projects.js').then((p) => p.load());
     } catch (e) { return toast(e.message, 'error'); }
   }

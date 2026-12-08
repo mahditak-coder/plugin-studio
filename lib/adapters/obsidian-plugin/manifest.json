@@ -1,0 +1,11 @@
+{
+  "id": "obsidian-plugin",
+  "name": "Obsidian Plugin Adapter",
+  "version": "1.0.0",
+  "type": "obsidian-plugin",
+  "description": "ساخت، اعتبارسنجی، تست، شبیه‌سازی و بسته‌بندی افزونهٔ Obsidian.",
+  "capabilities": ["vault-read", "vault-write", "editor-selection", "custom-view", "settings-tab", "frontmatter", "tags-links", "daily-notes", "markdown-processing", "ribbon-icon", "ai-api"],
+  "previewProvider": "obsidian-simulator",
+  "testProvider": "obsidian-plugin-tests",
+  "packageFormats": ["zip"]
+}

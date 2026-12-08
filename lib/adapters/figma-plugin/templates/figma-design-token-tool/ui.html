@@ -1,0 +1,15 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>
+body{font:12px Vazirmatn,Tahoma,sans-serif;margin:0;padding:12px;background:var(--figma-color-bg);color:var(--figma-color-text)}
+pre{background:var(--figma-color-bg-secondary);padding:8px;border-radius:6px;direction:ltr;text-align:left;overflow:auto;max-height:320px}
+button{width:100%;padding:8px;font:inherit;border:0;border-radius:6px;background:var(--figma-color-bg-brand);color:var(--figma-color-text-onbrand)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:middle;border:1px solid var(--figma-color-border)}
+</style></head><body>
+<h3>Design Tokens</h3><p id="meta">…</p><div id="colors"></div><pre id="out"></pre><button id="refresh">به‌روزرسانی</button>
+<script>
+ window.onmessage=(event)=>{const msg=event.data.pluginMessage;if(!msg||msg.type!=='tokens')return;
+  const d=msg.data;document.getElementById('meta').textContent=d.selection+' لایه انتخاب‌شده';
+  const c=document.getElementById('colors');c.replaceChildren();
+  for(const x of d.colors){const s=document.createElement('span');const sw=document.createElement('span');sw.className='sw';sw.style.background=x.hex;s.appendChild(sw);s.appendChild(document.createTextNode(x.hex));c.appendChild(s);c.appendChild(document.createElement('br'));}
+  document.getElementById('out').textContent=JSON.stringify(d,null,2);};
+ document.getElementById('refresh').addEventListener('click',()=>parent.postMessage({pluginMessage:{type:'refresh'}},'*'));
+</script></body></html>

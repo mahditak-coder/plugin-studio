@@ -1,0 +1,17 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>
+body{font:12px Vazirmatn,Tahoma,sans-serif;margin:0;padding:12px;background:var(--figma-color-bg);color:var(--figma-color-text)}
+input,button{width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font:inherit}
+ul{padding:0;margin:8px 0;list-style:none}li{padding:6px;border-bottom:1px solid var(--figma-color-border);direction:ltr;text-align:left;font-family:monospace}
+button{background:var(--figma-color-bg-brand);color:var(--figma-color-text-onbrand);border:0;border-radius:6px}
+</style></head><body>
+<h3>انتخاب‌شدهها</h3><p id="count">…</p><ul id="list"></ul>
+<input id="name" maxlength="60" placeholder="نام جدید…"><button id="apply">اعمال نام</button>
+<script>
+  const list=document.getElementById('list'),count=document.getElementById('count');
+  window.onmessage=(event)=>{const msg=event.data.pluginMessage;if(!msg||msg.type!=='selection')return;
+    count.textContent=String(msg.count)+' لایه';list.replaceChildren();
+    for(const item of msg.items){const li=document.createElement('li');li.textContent=item.type+' · '+item.name;list.appendChild(li);}};
+  document.getElementById('apply').addEventListener('click',()=>{
+    const name=document.getElementById('name').value.trim();if(!name)return;
+    parent.postMessage({pluginMessage:{type:'rename',name}},'*');});
+</script></body></html>

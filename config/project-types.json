@@ -220,6 +220,221 @@
       ],
       "enabled": true,
       "version": "1.0.0"
+    },
+    {
+      "id": "vscode-extension",
+      "name": "VS Code Extension",
+      "description": "خانوادهٔ افزونه‌های Visual Studio Code.",
+      "icon": "code",
+      "adapter": "vscode-extension",
+      "keywords": [
+        "وی اس کد",
+        "VS Code",
+        "vscode",
+        "ادیتور کد",
+        "Command Palette"
+      ],
+      "subtypes": [
+        {
+          "id": "vscode-command",
+          "enabled": true
+        },
+        {
+          "id": "vscode-sidebar",
+          "enabled": true
+        },
+        {
+          "id": "vscode-webview",
+          "enabled": true
+        },
+        {
+          "id": "vscode-language-tools",
+          "enabled": true
+        },
+        {
+          "id": "vscode-snippets",
+          "enabled": true
+        },
+        {
+          "id": "vscode-theme",
+          "enabled": true
+        },
+        {
+          "id": "vscode-ai-assistant",
+          "enabled": true
+        },
+        {
+          "id": "vscode-workspace-tool",
+          "enabled": true
+        }
+      ],
+      "capabilities": [
+        "command-palette",
+        "activity-bar",
+        "tree-view",
+        "webview-panel",
+        "language-completion",
+        "hover-provider",
+        "diagnostics",
+        "formatter",
+        "code-actions",
+        "snippets",
+        "color-theme",
+        "workspace-access",
+        "file-system-access",
+        "secret-storage",
+        "ai-api",
+        "external-api"
+      ],
+      "languages": [
+        "fa",
+        "en"
+      ],
+      "previewProvider": "vscode-simulator",
+      "testProvider": "vscode-package-tests",
+      "packageFormats": [
+        "zip",
+        "vsix"
+      ],
+      "enabled": true,
+      "version": "1.0.0"
+    },
+    {
+      "id": "obsidian-plugin",
+      "name": "Obsidian Plugin",
+      "description": "خانوادهٔ افزونه‌های Obsidian.",
+      "icon": "layers",
+      "adapter": "obsidian-plugin",
+      "keywords": [
+        "آبسیدین",
+        "Obsidian",
+        "obsidian",
+        "vault",
+        "یادداشت"
+      ],
+      "subtypes": [
+        {
+          "id": "obsidian-command",
+          "enabled": true
+        },
+        {
+          "id": "obsidian-editor-tool",
+          "enabled": true
+        },
+        {
+          "id": "obsidian-sidebar-view",
+          "enabled": true
+        },
+        {
+          "id": "obsidian-note-processor",
+          "enabled": true
+        },
+        {
+          "id": "obsidian-daily-note-tool",
+          "enabled": true
+        },
+        {
+          "id": "obsidian-knowledge-tool",
+          "enabled": true
+        },
+        {
+          "id": "obsidian-ai-assistant",
+          "enabled": true
+        }
+      ],
+      "capabilities": [
+        "vault-read",
+        "vault-write",
+        "editor-selection",
+        "custom-view",
+        "settings-tab",
+        "frontmatter",
+        "tags-links",
+        "daily-notes",
+        "markdown-processing",
+        "ribbon-icon",
+        "ai-api"
+      ],
+      "languages": [
+        "fa",
+        "en"
+      ],
+      "previewProvider": "obsidian-simulator",
+      "testProvider": "obsidian-plugin-tests",
+      "packageFormats": [
+        "zip"
+      ],
+      "enabled": true,
+      "version": "1.0.0"
+    },
+    {
+      "id": "figma-plugin",
+      "name": "Figma Plugin",
+      "description": "خانوادهٔ افزونه‌های Figma و Widget.",
+      "icon": "grid",
+      "adapter": "figma-plugin",
+      "keywords": [
+        "فیگما",
+        "Figma",
+        "figma",
+        "لایه",
+        "فریم",
+        "کامپوننت طراحی"
+      ],
+      "subtypes": [
+        {
+          "id": "figma-selection-tool",
+          "enabled": true
+        },
+        {
+          "id": "figma-layer-manager",
+          "enabled": true
+        },
+        {
+          "id": "figma-content-generator",
+          "enabled": true
+        },
+        {
+          "id": "figma-design-token-tool",
+          "enabled": true
+        },
+        {
+          "id": "figma-export-tool",
+          "enabled": true
+        },
+        {
+          "id": "figma-widget-basic",
+          "enabled": true
+        },
+        {
+          "id": "figma-ai-assistant",
+          "enabled": true
+        }
+      ],
+      "capabilities": [
+        "selection-access",
+        "node-create",
+        "node-update",
+        "layer-management",
+        "plugin-ui",
+        "design-tokens",
+        "asset-export",
+        "client-storage",
+        "network-access",
+        "figma-widget",
+        "ai-api"
+      ],
+      "languages": [
+        "fa",
+        "en"
+      ],
+      "previewProvider": "figma-simulator",
+      "testProvider": "figma-plugin-tests",
+      "packageFormats": [
+        "zip"
+      ],
+      "enabled": true,
+      "version": "1.0.0"
     }
   ]
 }

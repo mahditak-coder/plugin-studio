@@ -1,0 +1,11 @@
+{
+  "id": "figma-plugin",
+  "name": "Figma Plugin Adapter",
+  "version": "1.0.0",
+  "type": "figma-plugin",
+  "description": "ساخت، اعتبارسنجی، تست، شبیه‌سازی و بسته‌بندی افزونه و Widget فیگما.",
+  "capabilities": ["selection-access", "node-create", "node-update", "layer-management", "plugin-ui", "design-tokens", "asset-export", "client-storage", "network-access", "figma-widget", "ai-api"],
+  "previewProvider": "figma-simulator",
+  "testProvider": "figma-plugin-tests",
+  "packageFormats": ["zip"]
+}

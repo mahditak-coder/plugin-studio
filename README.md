@@ -114,7 +114,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 
 `GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
 
-last `npm test`: **151 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۴: WordPress، WooCommerce، مرورگر، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
+last `npm test`: **251 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۵: WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
 
 ## فاز ۳ — خانوادهٔ WordPress و WooCommerce
 
@@ -240,6 +240,62 @@ manifest معتبر MV3، آیکون‌های PNG تولیدشدهٔ محلی (�
 فقط **۳۳ خط** در `lib/core/orchestrator.js` تغییر کرد (۲۵ افزوده، ۸ حذف) و دلیل آن ثبت Adapter جدید و عبور داده‌های عمومی (برنامهٔ ساخت، مرورگرها، permissionها) بود؛ هیچ شرطی مخصوص مرورگر در هسته وجود ندارد. این تأیید می‌کند معماری فاز ۲ برای پلتفرم دوم کافی بوده است.
 
 
+## فاز ۵ — خانوادهٔ پلتفرم‌های توسعه‌دهنده
+
+سه Adapter مستقل و واقعی اضافه شد: **VS Code**، **Obsidian** و **Figma**. هر کدام قرارداد کامل ۱۳ متدی `BaseAdapter` را پیاده می‌کند و رجیستری نوع/قابلیت، scaffold، prompt، validator، test، preview و package مخصوص خودش را دارد.
+
+| خانواده | subtypeها |
+|---|---|
+| VS Code (`vscode-extension`) | command، sidebar، webview، language tools، snippets، theme، AI assistant، workspace tool |
+| Obsidian (`obsidian-plugin`) | command، editor tool، sidebar view، note processor، daily note tool، knowledge tool، AI assistant |
+| Figma (`figma-plugin`) | selection tool، layer manager، content generator، design token tool، export tool، widget، AI assistant |
+
+مجموع: **۲۲ subtype جدید** و ۶ خانوادهٔ فعال در کل (WordPress، WooCommerce، Browser، VS Code، Obsidian، Figma). ماتریس کامل در `docs/platform-support-matrix.md` است.
+
+### زبان و build
+
+- JavaScript یا TypeScript در Wizard قابل انتخاب است و در `studio.project.json` ذخیره می‌شود.
+- خروجی اجرایی آماده (JS) در scaffold هست تا افزونه بدون build قابل بارگذاری باشد؛ فایل TypeScript، `tsconfig.json` و build script هم اضافه می‌شوند.
+- در این محیط `tsc`، `esbuild` و `vsce` نصب نیستند؛ بررسی نوع و VSIX رسمی با وضعیت **BLOCKED** ثبت می‌شود (دستور نصب در گزارش تست می‌آید).
+- Widget فیگما ساختار جدا دارد (`widgetApi`، `containsWidget`، build JSX) و بدون build قابل بسته‌بندی نیست؛ package آن **BLOCKED** است.
+
+### نصب محلی
+
+- **VS Code:** `vsce package` سپس Extensions → Install from VSIX، یا `F5` برای Development Host. (ZIP داخلی استودیو هم ساخته می‌شود.)
+- **Obsidian:** پوشهٔ `<slug>` را در `<vault>/.obsidian/plugins/` بگذارید و در Community plugins فعال کنید؛ فایل‌های `main.js`، `manifest.json` و در صورت نیاز `styles.css`.
+- **Figma:** Figma Desktop → Plugins → Development → **Import plugin from manifest…** → `manifest.json`.
+
+### پیش‌نمایش و محدودیت‌ها
+
+شبیه‌سازهای داخلی برای VS Code (webview/commands/sidebar/snippets/theme)، Obsidian (یادداشت/ویرایشگر/نمای جانبی/تنظیمات با vault مجازی حافظه‌ای) و Figma (UI در iframe با مدل انتخاب ساده و لاگ پیام) وجود دارند. آن‌ها صریحاً برچسب «شبیه‌سازی داخلی» دارند. Language Tools، Workspace Tool، Widget و پنل‌های DevTools/Side Panel وضعیت **BLOCKED** با دلیل ثبت می‌کنند. هیچ موفقیت بصری ادعا نمی‌شود.
+
+### امنیت
+
+- VS Code: کلید فقط در `SecretStorage`؛ تأیید قبل از ارسال محتوا به API؛ ارسال خودکار workspace ممنوع؛ نوشتن فایل با تأیید.
+- Obsidian: vault فقط با API رسمی و مسیر `normalizePath` داخل vault؛ تغییر فایل با Modal پیش‌نمایش/تأیید؛ کلید ماسک‌شده در تنظیمات.
+- Figma: پیام‌های UI/main با whitelist نوع و طول؛ `networkAccess` فقط دامنهٔ API لازم؛ کلید در `clientStorage`؛ timeout و مدیریت ۴۲۹.
+
+### Publish Targetها
+
+VS Marketplace، Open VSX، Obsidian Community Plugins و Figma Community تعریف شده‌اند (وضعیت `NOT_CONFIGURED`). انتشار خودکار بدون تأیید وجود ندارد.
+
+### تغییرات هسته
+
+فقط **۱۵ خط** در `lib/core/orchestrator.js` تغییر کرد (۱۴ افزوده، ۱ حذف): ثبت سه Adapter در نقشه و اولویت‌دادن به نام صریح پلتفرم در پیشنهاد subtype. هیچ منطق VS Code/Obsidian/Figma در هسته نیست.
+
+### ساخت package
+
+`GET /api/zip/:slug?meta=1` متادیتای همهٔ artifactها (نام، اندازه، SHA-256) را می‌دهد و `GET /api/zip/:slug` فایل را. نام‌ها: `<slug>-vscode-1.0.0.zip`، `<slug>-obsidian-1.0.0.zip`، `<slug>-figma-1.0.0.zip`. فایل‌های داخلی استودیو، `node_modules`، `.env`، چت و لاگ حذف می‌شوند و SHA-256 با زمان‌های ثابت فایل، بین buildها پایدار است.
+
+### اضافه‌کردن subtype جدید
+
+1. metadata در `subtypes.js` همان Adapter (template، prompt، capabilities، testHooks، preview، package، risks، acceptance، keywords).
+2. پوشهٔ قالب در `templates/<subtype>/`.
+3. prompt در `prompts/<subtype>.md`.
+4. id در `config/project-types.json` زیر subtypeهای خانواده ثبت شود.
+5. `npm test` را اجرا کنید. جزئیات بیشتر در `docs/adapter-development.md`.
+
+
 ## اتصال واقعی به OpenCode
 
 روش رسمی از `--help` نسخهٔ 2.4.5 استخراج شد (حدس زده نشده):
@@ -356,7 +412,7 @@ opencode --version
 opencode models
 ```
 
-آخرین اجرای `npm test`: **151 Pass / 0 Fail**.
+آخرین اجرای `npm test`: **251 Pass / 0 Fail**.
 
 **BLOCKED در محیط ساخت:** اجرای مرورگر واقعی، گرفتن screenshot و اندازهگیری دقیق عرض ۳۶۰/۳۹۰/۷۶۸/۱۰۲۴/۱۴۴۰ پیکسل در این محیط Termux میسر نبود. رابط از طریق HTTP و تمام endpointها تست شد، اما بازطراحی بصری در مرورگر گوشی باید توسط کاربر تأیید شود؛ هیچ نتیجهٔ ساختگیای مبنی بر موفقیت بصری ثبت نشده است.
 

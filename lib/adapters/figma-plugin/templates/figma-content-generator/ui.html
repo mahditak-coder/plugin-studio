@@ -1,0 +1,9 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>
+body{font:12px Vazirmatn,Tahoma,sans-serif;margin:0;padding:12px;background:var(--figma-color-bg);color:var(--figma-color-text)}
+textarea,button{width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font:inherit}textarea{min-height:90px}
+button{background:var(--figma-color-bg-brand);color:var(--figma-color-text-onbrand);border:0;border-radius:6px}
+</style></head><body>
+<h3>تولید متن نمونه</h3><p>متن کوتاه را وارد کنید؛ در مرکز viewport ساخته می‌شود.</p>
+<textarea id="text" maxlength="500" placeholder="متن نمونه…"></textarea><button id="go">ساخت متن</button>
+<script>document.getElementById('go').addEventListener('click',()=>{const text=document.getElementById('text').value;if(!text.trim())return;parent.postMessage({pluginMessage:{type:'create',text}},'*');});</script>
+</body></html>

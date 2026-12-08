@@ -1,0 +1,19 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>
+body{font:12px Vazirmatn,Tahoma,sans-serif;margin:0;padding:12px;background:var(--figma-color-bg);color:var(--figma-color-text)}
+ul{list-style:none;padding:0}li{padding:6px;border-bottom:1px solid var(--figma-color-border);display:flex;gap:6px;align-items:center}
+li span{flex:1;direction:ltr;text-align:left;font-family:monospace;overflow:hidden;text-overflow:ellipsis}
+button{padding:6px 10px;font:inherit;border:0;border-radius:6px;background:var(--figma-color-bg-brand);color:var(--figma-color-text-onbrand)}
+pre{max-height:140px;overflow:auto;direction:ltr;text-align:left}
+.hint{color:var(--figma-color-text-secondary)}
+</style></head><body>
+<h3>خروجی assetها</h3><p class="hint">در شبیه‌ساز فقط متادیتا و لاگ عملیات قابل بررسی است؛ خروجی واقعی داخل Figma انجام می‌شود.</p>
+<ul id="list"></ul><pre id="log"></pre>
+<script>
+ const log=(t)=>{document.getElementById('log').textContent+=t+'\n';};
+ window.onmessage=(event)=>{const msg=event.data.pluginMessage;if(!msg)return;
+  if(msg.type==='assets'){const ul=document.getElementById('list');ul.replaceChildren();
+    for(const a of msg.data){const li=document.createElement('li');const s=document.createElement('span');s.textContent=a.name+' · '+a.w+'×'+a.h;li.appendChild(s);
+      const b=document.createElement('button');b.textContent='PNG';b.addEventListener('click',()=>parent.postMessage({pluginMessage:{type:'export',ids:[a.id]}},'*'));li.appendChild(b);ul.appendChild(li);}}
+  if(msg.type==='exported')log('exported '+msg.name+' ('+msg.bytes+' bytes)');
+  if(msg.type==='error')log('error '+msg.text);};
+</script></body></html>

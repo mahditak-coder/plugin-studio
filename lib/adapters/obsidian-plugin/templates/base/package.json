@@ -1,0 +1,17 @@
+{
+  "name": "{{SLUG}}",
+  "version": "1.0.0",
+  "description": "Obsidian plugin {{NAME}}",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "node esbuild.config.mjs production",
+    "lint": "node --check main.js"
+  },
+  "devDependencies": {
+    "obsidian": "latest",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0"
+  }
+}

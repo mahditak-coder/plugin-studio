@@ -138,3 +138,15 @@ const adapters = {
 - تفاوت Chrome/Edge/Firefox در `subtypes.js` (`BROWSERS`) تعریف شده و Adapter هنگام scaffold، manifest هر مرورگر را می‌سازد.
 - در `manifests/manifest.<browser>.json` نسخهٔ مخصوص هر مرورگر نگهداری می‌شود و بسته‌بندی از همان استفاده می‌کند.
 - محدودیت‌های پلتفرم (مثل پنل کناری در Firefox) در `validateSelection` و Build Plan صریح اعلام می‌شوند.
+
+## Adapterهای developer platform
+
+Adapterهای `vscode-extension`، `obsidian-plugin` و `figma-plugin` دقیقاً همان الگوی Browser Adapter را دنبال می‌کنند:
+
+- manifest مخصوص پلتفرم در `templates/base/` و تفاوت subtype در `templates/<subtype>/`؛ Adapter ابتدا base و سپس subtype را کپی می‌کند.
+- فایل معرفی/تنظیمات پلتفرم (package.json VS Code، manifest Obsidian/Figma) توسط Adapter از metadata ساخته می‌شود.
+- validatorها در `validators/index.js` و تست‌ها در `tests/index.js` هر Adapter مستقل‌اند.
+- بسته‌بندی از helper عمومی `lib/adapters/shared/pack.js` استفاده می‌کند و خروجی چند-artifact را در `artifacts` برمی‌گرداند.
+- پیش‌نمایش یک استراتژی صادقانه است: شبیه‌ساز داخلی یا BLOCKED با دلیل. Widget فیگما هرگز با Plugin معمولی مخلوط نمی‌شود.
+
+برای افزودن subtype جدید، فقط فایل‌های همان Adapter و یک ردیف در `config/project-types.json` تغییر می‌کنند؛ `lib/core/` دست نمی‌خورد.

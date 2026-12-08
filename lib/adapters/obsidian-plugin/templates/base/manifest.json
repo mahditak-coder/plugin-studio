@@ -1,0 +1,10 @@
+{
+  "id": "{{SLUG}}",
+  "name": "{{NAME}}",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "افزونهٔ Obsidian ساخته‌شده با Plugin Studio.",
+  "author": "Plugin Studio",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}

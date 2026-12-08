@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src __CSP_SOURCE__ 'unsafe-inline'; script-src 'nonce-__NONCE__';">
+<title>{{NAME}}</title>
+<style>
+body{font:14px Vazirmatn,Tahoma,sans-serif;color:var(--vscode-foreground);padding:16px}
+button{min-height:40px;border:0;border-radius:8px;background:var(--vscode-button-background);color:var(--vscode-button-foreground);padding:0 14px;font:inherit}
+input{width:100%;box-sizing:border-box;margin:8px 0;padding:9px;border-radius:8px;border:1px solid var(--vscode-panel-border);background:var(--vscode-input-background);color:var(--vscode-input-foreground);font:inherit}
+</style>
+</head>
+<body>
+<h3>{{NAME}}</h3>
+<p>این یک webview واقعی است.</p>
+<input id="text" placeholder="متن پیام…" maxlength="120">
+<button id="send">ارسال به extension</button>
+<p id="out"></p>
+<script nonce="__NONCE__">
+  const vscode = acquireVsCodeApi();
+  document.getElementById('send').addEventListener('click', () => {
+    const text = document.getElementById('text').value.trim();
+    if (!text) return;
+    vscode.postMessage({ type: 'hello', text });
+    document.getElementById('out').textContent = 'ارسال شد.';
+  });
+</script>
+</body>
+</html>

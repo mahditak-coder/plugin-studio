@@ -1,0 +1,11 @@
+{
+  "id": "vscode-extension",
+  "name": "VS Code Extension Adapter",
+  "version": "1.0.0",
+  "type": "vscode-extension",
+  "description": "ساخت، اعتبارسنجی، تست، شبیه‌سازی و بسته‌بندی افزونهٔ Visual Studio Code.",
+  "capabilities": ["command-palette", "activity-bar", "tree-view", "webview-panel", "language-completion", "hover-provider", "diagnostics", "formatter", "code-actions", "snippets", "color-theme", "workspace-access", "file-system-access", "secret-storage", "ai-api", "external-api"],
+  "previewProvider": "vscode-simulator",
+  "testProvider": "vscode-package-tests",
+  "packageFormats": ["zip", "vsix"]
+}
