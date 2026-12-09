@@ -5,7 +5,7 @@
 ## پیشنیاز
 
 1. `npm start` و باز کردن `http://127.0.0.1:3000` در مرورگر گوشی (همان شبکه لوپبک Termux).
-2. حالت پیشفرض باید **ساده** باشد: نوار پنجگانه «خانه، پروژهها، ساخت، تحویل، تنظیمات» و بدون sidebar دسکتاپ.
+2. حالت پیشفرض باید **ساده** باشد: نوار سهگانه «گفتوگو، پروژهها، تنظیمات»، صفحهٔ گفتوگوی خالی و بدون sidebar دسکتاپ.
 3. اگر مقدار `localStorage.ps_advanced === '1'` است، حالت پیشرفته فعال میشود؛ در غیر این صورت ساده است.
 
 ## سناریوهای خودکارشده (PASS)
@@ -13,16 +13,20 @@
 | سناریو | نحوهٔ اجرا | نتیجه |
 |---|---|---|
 | ظاهر نشدن sidebar و bottom-nav در حالت سادم در تمام عرضها | قواعد `body.simple-mode ... !important` در `public/css/shell.css` | PASS (تست source) |
-| پنج مقصد سادم و صفحهٔ خانه فعال | `scripts/conversation-dom-test.js` | PASS |
-| تنها یک CTA اصلی در خانه | `scripts/conversation-dom-test.js` | PASS |
-| صفحهٔ تحویل وجود دارد | `scripts/conversation-dom-test.js` | PASS |
-| رندر ۱۰ نوع کارت گفتوگو بدون واژه فنی | `scripts/conversation-dom-test.js` | PASS |
+| سه محور سادم، متن «امروز چی میسازیم؟» و چهار پیشنهاد شروع | `scripts/conversation-dom-test.js` | PASS |
+| گفتوگوی جدید خالی است و پیام قدیمی ندارد | `scripts/conversation-dom-test.js` | PASS |
+| Drawer تاریخچه در DOM موجود است | `scripts/conversation-dom-test.js` | PASS |
+| رندر کارتها و پیشنمایش با شناسهٔ یکتا در همان مکالمه | `scripts/conversation-dom-test.js` | PASS |
+| بدون واژه فنی و بدون خطای console | `scripts/conversation-dom-test.js` | PASS |
 | بدون خطای console | `scripts/conversation-dom-test.js` | PASS |
 | مونت پیشنمایش real توسط ماژول موجود، با شناسهٔ یکتا | `scripts/conversation-test.js` | PASS |
 | دانلود مستقل از GitHub (`/api/zip/:slug`) | `scripts/conversation-test.js` | PASS |
 | شنوندهٔ SSE و کارت پیشرفت زنده | `scripts/conversation-test.js` | PASS |
 | حل توکن GitHub از env یا `gh auth token` | `scripts/conversation-test.js` | PASS |
-| مجموعهٔ کامل تستها | `npm test` → 451 + 29 + 9 | PASS |
+| هیچ پروژهای قبل از تأیید ساخته نمیشود | `scripts/conversation-test.js` | PASS |
+| دو گفتوگو مستقلاند، تغییر نام و حذف تأییدشده کار میکند | `scripts/conversation-test.js` | PASS |
+| پاکسازی با پشتیبان و فضای کاری خالی | `npm run workspace:clean` | PASS |
+| مجموعهٔ کامل تستها | `npm test` → 451 + 44 + 15 | PASS |
 
 ## سناریوهایی که باید روی دستگاه واقعی انجام شوند (NOT TESTED)
 

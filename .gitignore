@@ -6,6 +6,8 @@ node_modules/
 
 # فضای کاری پروژه‌ها (پشتیبان از جای دیگه گرفته میشود)
 workspace/projects/
+workspace/conversations/
+workspace/backups/
 
 # لاگ و فایل‌های موقت
 *.log

@@ -9,7 +9,8 @@
     "smoke": "node scripts/smoke.js",
     "test": "node scripts/test.js && node scripts/conversation-test.js && node scripts/conversation-dom-test.js",
     "lint:templates": "node scripts/lint-templates.js",
-    "check": "node --check server.js && node --check lib/opencode-adapter.js"
+    "check": "node --check server.js && node --check lib/opencode-adapter.js",
+    "workspace:clean": "node scripts/workspace-cleanup.js"
   },
   "engines": {
     "node": ">=18"

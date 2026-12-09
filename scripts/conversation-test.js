@@ -55,9 +55,9 @@ async function main() {
     ok('ایدهٔ مبهم سؤال میسازد', c2.status === 200 && c2.data.step === 'clarifying' && (c2.data.questions || []).length <= 4 && (c2.data.questions || []).length > 0, `${(c2.data.questions || []).length} سؤال`);
     const tech = (c2.data.questions || []).some((q) => /امنیت|nonce|فایل|تست|بسته|ZIP|کلید|کدنویسی/.test(q.text));
     ok('سؤال فنی پرسیده نمیشود', !tech);
-    const a1 = await call(`/api/conversations/${c2.data.slug}/answer`, 'POST', { id: 'messenger', value: 'تلگرام' });
+    const ans1 = await call(`/api/conversations/${c2.data.slug}/answer`, 'POST', { id: 'messenger', value: 'تلگرام' });
     await call(`/api/conversations/${c2.data.slug}/answer`, 'POST', { id: 'payment', value: 'خیر' });
-    ok('پاسخها ذخیره و به نقشه منتهی میشوند', a1.status === 200);
+    ok('پاسخها ذخیره و به نقشه منتهی میشوند', ans1.status === 200);
 
     const c3 = await call('/api/conversations', 'POST', { idea: 'یک ابزار بساز که متنها را خلاصه کند', testEngine: true });
     ok('ابهام پلتفرم سؤال میدهد', c3.status === 200 && (c3.data.questions || []).some((q) => /کجا|پیامرسان|پلتفرم/.test(q.text) || q.id === 'platform'), JSON.stringify(c3.data.questions || []));
@@ -132,6 +132,33 @@ async function main() {
     ok('پیام مشورتی ساخت تازهای را آغاز نمیکند', asked.status === 200 && asked.data.step === 'preview' && (asked.data.buildSteps || []).length === (before.data.buildSteps || []).length, asked.data.step);
     const changed = await call(`/api/conversations/${adv.data.slug}/message`, 'POST', { text: 'دکمهٔ ثبت را پایین جدول بگذار' });
     ok('دستور تغییر همچنان ساخت را آغاز میکند', changed.status === 200 && !!changed.data.changeRequest, changed.data.step);
+
+    // معماری جدید: گفتوگو مستقل از پروژه است و پروژه فقط پس از تأیید ساخته میشود.
+    const fresh = await call('/api/conversations', 'POST', { idea: 'یک افزونه وردپرس بساز که قیمت محصولات را با نرخ دستی دلار تغییر بدهد', testEngine: true });
+    const freshDir = path.join(process.cwd(), 'workspace', 'projects', fresh.data.slug);
+    const draftFile = path.join(process.cwd(), 'workspace', 'conversations', `${fresh.data.slug}.json`);
+    ok('گفتوگوی جدید پروژهای ایجاد نمیکند', fresh.status === 200 && !fs.existsSync(freshDir), fresh.data.slug);
+    ok('گفتوگو در فضای مستقل ذخیره میشود', fs.existsSync(draftFile));
+    ok('وضعیت AWAITING_APPROVAL واقعی است', fresh.data.stage === 'AWAITING_APPROVAL', fresh.data.stage);
+    ok('عنوان گفتوگو خودکار تعیین میشود', fresh.data.title && fresh.data.title !== 'گفتوگوی جدید', fresh.data.title);
+    const listed = await call('/api/conversations', 'GET');
+    ok('فهرست گفتوگوها موجود و بدون تکرار است', listed.status === 200 && Array.isArray(listed.data.items) && new Set(listed.data.items.map((x) => x.slug)).size === listed.data.items.length);
+    await call(`/api/conversations/${fresh.data.slug}/approve-plan`, 'POST', {});
+    ok('پس از تأیید پروژهٔ واقعی ساخته میشود', fs.existsSync(freshDir) && fs.existsSync(path.join(freshDir, 'PROJECT-BRIEF.md')));
+
+    const iso1 = await call('/api/conversations', 'POST', { idea: 'ربات تلگرام برای یادآوری قرارها', testEngine: true });
+    const iso2 = await call('/api/conversations', 'POST', { idea: 'افزونه وردپرس برای نمایش آمار فروش', testEngine: true });
+    await call(`/api/conversations/${iso1.data.slug}/message`, 'POST', { text: 'دکمهٔ یادآوری را اضافه کن' });
+    const g1 = await call(`/api/conversations/${iso1.data.slug}`, 'GET');
+    const g2 = await call(`/api/conversations/${iso2.data.slug}`, 'GET');
+    ok('دو گفتوگو مستقلاند و پیامونه یکدیگر نمیروند', g1.data.idea !== g2.data.idea && g1.data.messages.some((m) => m.text?.includes('یادآوری')) && !g2.data.messages.some((m) => m.text?.includes('دکمهٔ یادآوری')));
+    const ren = await call(`/api/conversations/${iso2.data.slug}`, 'PATCH', { title: 'فروش من' });
+    ok('تغییر نام گفتوگو کار میکند', ren.status === 200 && ren.data.title === 'فروش من');
+    const delNo = await call(`/api/conversations/${iso2.data.slug}`, 'DELETE', {});
+    ok('حذف بدون تأیید رد میشود', delNo.status === 400);
+    const del = await call(`/api/conversations/${iso2.data.slug}`, 'DELETE', { confirm: true });
+    const afterDel = await call(`/api/conversations/${iso2.data.slug}`, 'GET');
+    ok('حذف گفتوگو با تأیید کار میکند', del.status === 200 && afterDel.data.slug !== iso2.data.slug);
 
     const legacy = 'old-conv';
     store.createProject({ slug: legacy, name: 'قدیمی', type: 'wordpress' });

@@ -17,11 +17,11 @@
 <body>
 <div class="app">
 <header class="topbar">
-  <button id="nav-toggle" class="icon-btn nav-toggle" aria-label="باز کردن منو"></button>
-  <a href="#" class="brand" data-nav="projects" aria-label="صفحهٔ پروژهها">
+  <a href="#" class="brand" data-nav="conversation" aria-label="صفحهٔ گفتوگو">
     <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h6a4 4 0 0 1 0 8H8zM8 11v10"/><path d="m16 15 2 2-2 2M20 14v2"/></svg></span>
     <span><span class="brand-name" data-brand-name>Plugin Studio</span><span class="brand-tagline" data-brand-tagline></span></span>
   </a>
+  <button id="nav-toggle" class="icon-btn nav-toggle" aria-label="باز کردن منو"></button>
   <div class="topbar-project"><span class="label">پروژهٔ فعال</span><strong id="active-project">—</strong></div>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
@@ -53,20 +53,34 @@
   </aside>
 
   <main class="main" id="main">
-<section class="page" id="page-home">
-      <div class="page-head"><div><h1>خانه</h1><p>مرکز کنترل استودیو.</p></div></div>
-      <div id="home-content"></div>
-    </section>
-
-    <section class="page hidden" id="page-delivery">
-      <div class="page-head"><div><h1>تحویل و خروجی</h1><p>فایل‌های نهایی و مخزن‌های محصولات.</p></div></div>
-      <div id="delivery-content" class="grid"></div>
-    </section>
-
-    <section class="page active" id="page-conversation">
-      <div class="page-head"><div><h1>گفتوگو</h1><p>ایدهات را بگو، استودیو بقیه کارها را انجام میدهد.</p></div><div class="row"><button class="btn btn-sm" id="conv-stop" disabled>توقف</button><button class="btn btn-sm" id="conv-resume" disabled>ادامه از همینجا</button></div></div>
-      <div class="chat-log" id="conv-messages" style="max-height:58vh"></div>
-      <form class="composer" id="conv-form" style="margin-top:12px"><textarea class="textarea" id="conv-input" rows="2" placeholder="ایدهات را با زبان ساده بنویس…" maxlength="20000"></textarea><p class="hint" id="conv-hint">ایدهات را با زبان ساده بنویس.</p><button type="submit" class="btn btn-primary" id="conv-send">ارسال</button></form>
+<section class="page active" id="page-conversation">
+      <div class="chat-stage">
+        <div class="chat-empty" id="conv-empty">
+          <svg class="empty-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14.2 9l6.8 2.2-6.8 2.2L12 20.5 9.8 13.4 3 11.2 9.8 9z"/><path d="M19 3.5 19.8 6l2.5.8-2.5.8L19 10l-.8-2.4-2.5-.8 2.5-.8z"/></svg>
+          <h1>امروز چی میسازیم؟</h1>
+          <p>ایدهات را بگو؛ با هم آن را به یک محصول واقعی تبدیل میکنیم.</p>
+        </div>
+        <div class="chat-log hidden" id="conv-messages" aria-live="polite"></div>
+        <div class="chat-controls">
+          <form class="composer" id="conv-form">
+            <textarea class="textarea" id="conv-input" rows="2" placeholder="ایده یا محصولی که میخواهی بسازی را توضیح بده..." maxlength="20000" aria-label="پیام تو"></textarea>
+            <div class="composer-actions">
+              <button type="button" class="icon-btn" id="conv-attach" aria-label="افزودن فایل" disabled title="افزودن فایل در نسخهٔ حاضر پشتیبانی نمیشود"></button>
+              <span class="hint" id="conv-hint"></span>
+              <span class="topbar-spacer"></span>
+              <button type="button" class="btn btn-sm btn-danger hidden" id="conv-stop">توقف</button>
+              <button type="button" class="btn btn-sm hidden" id="conv-resume">ادامه از همینجا</button>
+              <button type="submit" class="send-btn" id="conv-send" aria-label="ارسال پیام"></button>
+            </div>
+          </form>
+          <div class="starters" id="conv-starters">
+            <button class="chip" data-starter="افزونه وردپرس">افزونه وردپرس</button>
+            <button class="chip" data-starter="ربات تلگرام یا بله">ربات تلگرام یا بله</button>
+            <button class="chip" data-starter="وباپلیکیشن">وباپلیکیشن</button>
+            <button class="chip" data-starter="یک ابزار اختصاصی">یک ابزار اختصاصی</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="page" id="page-projects">
@@ -173,6 +187,16 @@
 <nav class="bottom-nav" aria-label="ناوبری موبایل"></nav>
 <div id="simple-nav" class="hidden"><nav class="bottom-nav" aria-label="ناوبری سادم"></nav></div>
 </div>
+<div id="history-overlay" class="drawer-overlay hidden"></div>
+<aside id="history-drawer" class="history-drawer hidden" aria-label="تاریخچهٔ گفتوگوها" aria-modal="true">
+  <div class="drawer-head">
+    <h2>گفتوگوها</h2>
+    <button class="icon-btn" id="history-close" aria-label="بستن"></button>
+  </div>
+  <button class="btn btn-primary" id="history-new">گفتوگوی جدید</button>
+  <div id="history-list" class="history-list"></div>
+  <div class="drawer-foot"><span class="hint">پروژهها در بخش «پروژهها» قابل دسترساند.</span><button class="btn btn-sm" id="history-projects">رفتن به پروژهها</button></div>
+</aside>
 <div id="drawer-root"></div>
 <div id="modal-root"></div>
 <div id="toast-root"></div>

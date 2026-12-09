@@ -11,13 +11,13 @@ import * as tests from './tests.js';
 import * as output from './output.js';
 import { renderInfo, renderProduct } from './info.js';
 import { initConversation, openConversation } from './conversation.js';
-import { renderHome, renderDelivery } from './home.js';
+import { initHistory } from './history.js';
 import { initKeyboardSafe } from './keyboard-safe.js';
 import { initWizard } from './wizard.js';
 
 function renderAll() {
   projects.render(); build.render(); files.render(); preview.render(); tests.render();
-  output.render(); renderInfo(); renderHealth(); renderHome(); renderDelivery();
+  output.render(); renderInfo(); renderHealth();
   $('active-project').textContent = S.project?.name || '—';
   $('project-menu-btn').disabled = !S.project;
 }
@@ -28,8 +28,8 @@ async function boot() {
   $('nav-toggle').innerHTML = icon('menu');
   $('project-menu-btn').innerHTML = icon('more');
   renderNav();
-  renderHome(); // اولین رنگ‌آمیزی حتی قبل از بارگذاری داده
   initStream();
+  initConversation(); initHistory();
   projects.initProjects(); build.initBuild(); files.initFiles(); preview.initPreview();
   tests.initTests(); output.initOutput(); initWizard();
 
@@ -47,7 +47,6 @@ async function boot() {
     setPage(b.dataset.nav);
     $('sidebar')?.classList.remove('open');
   });
-  $('nav-toggle').addEventListener('click', () => $('sidebar').classList.toggle('open'));
   $('quick-run').addEventListener('click', () => { setPage('build'); setTimeout(() => $('chat-input').focus(), 60); });
   $('project-menu-btn').addEventListener('click', () => {
     if (S.slug) projects.projectMenu(S.slug); else toast('ابتدا یک پروژه بسازید', 'error');
@@ -65,8 +64,6 @@ async function boot() {
     if (['settings', 'services', 'about'].includes(e.detail.id)) renderInfo();
     if (e.detail.id === 'product') renderProduct();
     if (e.detail.id === 'conversation' && S.slug) openConversation(S.slug);
-    if (e.detail.id === 'home') renderHome();
-    if (e.detail.id === 'delivery') renderDelivery();
   });
   window.addEventListener('ps-project', () => renderAll());
   window.addEventListener('ps-event', async (d) => {
