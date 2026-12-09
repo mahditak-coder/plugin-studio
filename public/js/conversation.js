@@ -4,7 +4,7 @@ import { toast } from './ui.js';
 import { mountPreview } from './conversation-preview.js';
 
 const C = { slug: null, conv: null, busy: false, live: [], mounted: new Set() };
-let liveHandler = null, renderTimer = null;
+let liveHandler = null, renderTimer = null, liveRecover = null;
 function cleanupLive() { if (liveHandler) window.removeEventListener('ps-event', liveHandler); liveHandler = null; clearTimeout(renderTimer); }
 function schedule() { clearTimeout(renderTimer); renderTimer = setTimeout(render, 200); }
 function attachLive() {
@@ -15,9 +15,18 @@ function attachLive() {
     if (!d || d.slug !== C.slug) return;
     if (d.kind === 'conversation-step') { C.live = [...C.live.filter((x) => x.name !== d.step), { name: d.step, status: d.status, detail: d.detail }]; schedule(); }
     else if (d.kind === 'run-output') { C.live = [...C.live.slice(-30), { name: d.stream || 'log', status: 'RUNNING', detail: String(d.text || '').slice(0, 300) }]; schedule(); }
-    else if (d.kind === 'done') setTimeout(async () => { try { const slug = C.slug; C.conv = await api(`/api/conversations/${encodeURIComponent(slug)}`); if (C.slug === slug) { C.live = []; render(); } } catch {} }, 300);
+    else if (d.kind === 'run-error') { C.live = [...C.live.slice(-30), { name: 'خطای مدل', status: 'FAIL', detail: String(d.text || '').slice(0, 300) }]; schedule(); }
+    else if (d.kind === 'done' || d.kind === 'conversation-done') setTimeout(async () => { try { const slug = C.slug; C.conv = await api(`/api/conversations/${encodeURIComponent(slug)}`); if (C.slug === slug) { C.live = []; render(); } } catch {} }, 300);
   };
   window.addEventListener('ps-event', liveHandler);
+  if (!liveRecover) {
+    liveRecover = () => {
+      if (!C.slug || C.busy) return;
+      const slug = C.slug;
+      api(`/api/conversations/${encodeURIComponent(slug)}`).then((c) => { if (C.slug === slug) { C.conv = c; render(); } }).catch(() => {});
+    };
+    window.addEventListener('ps-stream-open', liveRecover);
+  }
 }
 
 const CARD = {
@@ -28,6 +37,8 @@ const CARD = {
   plan: (m) => `<div class="card"><div class="card-head"><h3 class="card-title">طرح پیشنهادی</h3><button class="btn btn-sm ghost" data-act="tech">جزئیات فنی</button></div>
     <p>${esc(m.card?.what || '')}</p>
     <ul>${(m.card?.capabilities || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${m.card?.inVersion1?.length ? `<p class="hint">در نسخهٔ اول: ${esc(m.card.inVersion1.join('، '))}</p>` : ''}
+    ${m.card?.output ? `<p class="hint">خروجی نهایی: ${esc(m.card.output)}</p>` : ''}
     <p class="hint">چیزی که از تو لازم میشود: ${esc((m.card?.neededFromUser || []).join('، '))}</p>
     <p class="hint">این نسخه انجام نمیدهد: ${esc((m.card?.notDone || []).join('، '))}</p>
     <details><summary class="hint">فرضها و جزئیات</summary><pre class="log-box">${esc((m.card?.assumptions || []).join('\n'))}\n</pre></details>
@@ -39,11 +50,19 @@ const CARD = {
   preview: (m, i) => `<div class="card"><div class="card-head"><h3 class="card-title">پیشنمایش محصول</h3><button class="btn btn-sm ghost" data-act="expand-preview">بزرگ کردن</button></div>
     <div id="conv-preview-${i}" class="preview-host"></div>
     <p class="hint">پیشنمایش در همان گفتوگو قابل بررسی و اصلاح است.</p>
-    <div class="row"><button class="btn btn-primary" data-act="approve-final">تأیید نهایی</button><button class="btn" data-act="change">درخواست اصلاح</button><button class="btn ghost" data-act="report">گزارش بررسیها</button></div></div>`,
-  final: (m) => `<div class="card"><div class="card-title">آمادهٔ تحویل</div><p>${esc(m.text)}</p><div class="row"><input class="input" id="gh-repo" value="${esc(C.slug || '')}" maxlength="80" dir="ltr"><select class="select" id="gh-vis"><option value="private">خصوصی</option><option value="public">عمومی</option></select><input class="input" id="gh-ver" value="${esc(m.version || '1.0.0')}" dir="ltr"></div><button class="btn" data-act="save-github" style="margin-top:8px">ذخیره در GitHub و آمادهسازی دانلود</button></div>`,
+    <div class="row"><button class="btn btn-primary" data-act="approve-final">تأیید نهایی</button><button class="btn" data-act="change">درخواست اصلاح</button><button class="btn" data-act="download">دانلود فایل</button><button class="btn ghost" data-act="report">گزارش بررسیها</button></div></div>`,
+  final: (m) => `<div class="card"><div class="card-title">آمادهٔ تحویل</div><p>${esc(m.text)}</p><div class="row"><input class="input" id="gh-repo" value="${esc(C.slug || '')}" maxlength="80" dir="ltr"><select class="select" id="gh-vis"><option value="private">خصوصی</option><option value="public">عمومی</option></select><input class="input" id="gh-ver" value="${esc(m.version || '1.0.0')}" dir="ltr"></div><div class="row" style="margin-top:8px"><button class="btn btn-primary" data-act="save-github">ذخیره در GitHub</button><button class="btn" data-act="download">دانلود فایل بدون GitHub</button></div><p class="hint">دانلود به GitHub نیاز ندارد؛ ذخیره در GitHub اختیاری است و فقط با تأیید تو انجام می‌شود.</p></div>`,
   delivery: (m) => `<div class="card"><div class="card-title">محصول آماده است</div><p>${esc(m.text)}</p><p class="hint">${C.conv?.realTest ? 'تست واقعی انجام شد' : 'آمادهٔ دانلود. هنوز روی محیط واقعی تست نشده.'}</p><div class="row"><button class="btn btn-primary" data-act="download">دانلود محصول</button><button class="btn" data-act="open-repo">بازکردن مخزن</button><button class="btn ghost" data-act="next-version">نسخهٔ بعدی</button></div>${!C.conv?.realTest ? '<button class="btn btn-sm" data-act="real-test" style="margin-top:8px">روی محیط واقعی تست کردم</button>' : ''}<ol class="hint">${(m.steps || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`,
 };
-function stepFa(n) { return { scaffold: 'آمادهسازی پروژه', generate: 'تولید فایلها', validate: 'بررسی ساختار', test: 'اجرای تستها', fix: 'رفع خطاها', package: 'آمادهسازی خروجی', preview: 'آمادهسازی پیشنمایش' }[n] || n; }
+function stepFa(n) { return {
+  message: 'پیام دریافت شد', analysis: 'در حال تحلیل ایده با هوش مصنوعی', ambiguity: 'در حال بررسی ابهامها',
+  clarifying: 'سؤال برای تکمیل درخواست', planning: 'در حال آمادهسازی طرح', awaiting_plan: 'منتظر تأیید تو',
+  approval: 'تأیید شد، آغاز ساخت', scaffold: 'آمادهسازی پروژه', generate: 'تولید فایلها',
+  validate: 'بررسی و تست', test: 'اجرای تستها', fix: 'رفع خطاها', package: 'آمادهسازی خروجی',
+  preview: 'آمادهسازی پیشنمایش', preview_ready: 'پیشنمایش آماده است', final: 'منتظر تأیید نهایی',
+  github: 'در حال ساخت مخزن GitHub', revision: 'اعمال اصلاح', delivered: 'محصول آماده تحویل است',
+  blocked: 'متوقفشده به علت خطا یا نیاز به ورودی',
+}[n] || n; }
 function statusFa(s) { return { PASS: 'انجام شد', RUNNING: 'در حال انجام', FAIL: 'خطا', BLOCKED: 'بررسی نشده', NOT_RUN: 'در انتظار', CANCELLED: 'متوقف شد' }[s] || s; }
 
 function emptyState(on) {

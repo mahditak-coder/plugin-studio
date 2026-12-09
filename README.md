@@ -122,7 +122,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 
 `GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
 
-آخرین `npm test`: **510 Pass / 0 Fail** (451 core + 44 conversation + 15 DOM). شامل تستهای فاز ۱ تا ۷ (WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، ابزارهای توسعه، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart، تمام endpointهای قدیمی)، تستهای معماری گفتوگومحور (گفتوگوی خالی، عدم ایجاد پروژه پیش از تأیید، استقلال گفتوگوها، فهرست/تغییر نام/حذف) و تست DOM تجربهٔ چت (سه محور، صفحهٔ خالی، Drawer، پیشنمایش درونمکالمهای). جزئیات در `docs/manual-chat-ui-test.md`.
+آخرین `npm test`: **514 Pass / 0 Fail** (451 core + 48 conversation + 15 DOM). شامل تستهای فاز ۱ تا ۷ (WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، ابزارهای توسعه، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart، تمام endpointهای قدیمی)، تستهای معماری گفتوگومحور (گفتوگوی خالی، عدم ایجاد پروژه پیش از تأیید، استقلال گفتوگوها، فهرست/تغییر نام/حذف) و تست DOM تجربهٔ چت (سه محور، صفحهٔ خالی، Drawer، پیشنمایش درونمکالمهای). جزئیات در `docs/manual-chat-ui-test.md`.
 
 فضای کاری تمیز: `npm run workspace:clean` یک پشتیبان قابل بازیابی در `workspace/backups/` میسازد و سپس پروژهها و گفتوگوهای فعال را پاک میکند.
 

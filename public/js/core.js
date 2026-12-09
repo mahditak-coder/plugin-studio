@@ -95,9 +95,13 @@ export function initStream() {
   es.onmessage = (e) => {
     try {
       const d = JSON.parse(e.data);
-      if (!S.slug || d.slug === S.slug) window.dispatchEvent(new CustomEvent('ps-event', { detail: d }));
+      // فیلتر توسط مصرفکننده انجام میشود تا گفتوگوها مستقل بمانند.
+      window.dispatchEvent(new CustomEvent('ps-event', { detail: d }));
     } catch {}
   };
+  // EventSource بهصورت خودکار reconnect میکند؛ پس از بازگشت وضعیت از سرور بازیابی میشود.
+  es.onopen = () => window.dispatchEvent(new CustomEvent('ps-stream-open'));
+  es.onerror = () => window.dispatchEvent(new CustomEvent('ps-stream-lost'));
 }
 
 export function fmtTime(iso) {

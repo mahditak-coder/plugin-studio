@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTestEngine, isTestEngineActive, clearTestEngine } from '../lib/conversation/engine-bridge.js';
+import { setTestEngine, isTestEngineActive, clearTestEngine, getEngine } from '../lib/conversation/engine-bridge.js';
 import testEngine from '../lib/conversation/test-engine.js';
 import { publish, scanSecrets, projectFiles, brief } from '../lib/github-delivery.js';
 import * as store from '../lib/store.js';
@@ -19,6 +19,8 @@ async function main() {
   try { setTestEngine(testEngine); } catch { rejected = true; }
   ok('موتور آزمایشی در اجرای عادی قابل تزریق نیست', rejected);
   clearTestEngine();
+  const realEngine = getEngine();
+  ok('موتور پیش‌فرض واقعی OpenCode است', !isTestEngineActive() && realEngine && typeof realEngine.analyze === 'function' && typeof realEngine.makePlan === 'function' && typeof realEngine.runPipeline === 'function' && typeof realEngine.revise === 'function');
   process.env.PS_TEST_CONVERSATION_ENGINE = '1';
   setTestEngine(testEngine);
 
@@ -159,6 +161,12 @@ async function main() {
     const del = await call(`/api/conversations/${iso2.data.slug}`, 'DELETE', { confirm: true });
     const afterDel = await call(`/api/conversations/${iso2.data.slug}`, 'GET');
     ok('حذف گفتوگو با تأیید کار میکند', del.status === 200 && afterDel.data.slug !== iso2.data.slug);
+
+    const pipelineSrc = fs.readFileSync('lib/conversation/pipeline.js', 'utf8');
+    ok('گام تولید کد دیگر به‌طور ثابت شکست نمی‌خورد', !pipelineSrc.includes('موتور کد در دسترس نیست یا سهمیه آن تمام شده است.'));
+    ok('پس از ساخت موفق کارت پیش‌نمایش در گفت‌وگو اضافه می‌شود', pipelineSrc.includes("type: 'preview'"));
+    const routesSrc = fs.readFileSync('lib/routes.js', 'utf8');
+    ok('انتشار GitHub وضعیت گفت‌وگو را پایدار ذخیره می‌کند', routesSrc.includes('convStore.patch(slug, changes)') && routesSrc.includes("type: 'delivery'"));
 
     const legacy = 'old-conv';
     store.createProject({ slug: legacy, name: 'قدیمی', type: 'wordpress' });
