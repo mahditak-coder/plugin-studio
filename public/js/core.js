@@ -50,6 +50,7 @@ export async function api(path, options = {}) {
 }
 
 export function setPage(id) {
+  document.body.classList.toggle('simple-mode', !S.advanced);
   if (!S.advanced && !NAV_SIMPLE.some((n) => n.id === id)) id = 'conversation';
   S.page = id;
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('hidden', p.id !== `page-${id}`));

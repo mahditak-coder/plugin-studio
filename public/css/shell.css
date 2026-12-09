@@ -95,3 +95,12 @@
   .main { padding: var(--space-6) var(--space-6) var(--space-10); }
 }
 @media (min-width: 1500px) { .main { max-width: 1280px; } }
+
+/* حالت ساده باید در همهٔ عرض‌ها بر media queryها اولویت داشته باشد. */
+body.simple-mode .sidebar { display: none !important; }
+body.simple-mode .bottom-nav { display: none !important; }
+body.simple-mode #simple-nav { display: block; }
+body.simple-mode .nav-toggle { display: none !important; }
+@media (min-width: 900px) {
+  body.simple-mode .main { padding-bottom: var(--space-10); }
+}

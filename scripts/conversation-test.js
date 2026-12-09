@@ -43,7 +43,7 @@ async function main() {
     }
 
     const c1 = await call('/api/conversations', 'POST', { idea: 'یک افزونه وردپرس بساز که قیمت محصولات را با نرخ دستی دلار تغییر بدهد', testEngine: true });
-    ok('ایدهٔ شفاف بدون سؤال به نقشه میرسد', c1.status === 200 && c1.data.step === 'awaiting_plan' && (c1.data.messages || []).some((m) => m.type === 'plan'), c1.data.step);
+    ok('ایدهٔ شفاف بدون سؤال به نقشه میرسد', c1.status === 200 && c1.data.step === 'awaiting_plan' && (c1.data.messages || []).some((m) => m.type === 'plan'), JSON.stringify(c1.data).slice(0,300));
     const s1 = c1.data.slug;
     ok('پیش از تأیید نقشه کدی ساخته نشده', !fs.existsSync(path.join(process.cwd(), 'workspace', 'projects', s1, 'plugin.php')));
     const app = await call(`/api/conversations/${s1}/approve-plan`, 'POST', {});
@@ -108,6 +108,16 @@ async function main() {
     const badScan = scanSecrets(badSlug);
     ok('secret پیداشده push را متوقف میکند', !badScan.ok && badScan.hits.includes('config.js'));
     fs.rmSync(badDir, { recursive: true, force: true });
+
+    const shellCss = fs.readFileSync('public/css/shell.css', 'utf8');
+    ok('CSS حالت سادم در همهٔ عرض‌ها بر media query اولویت دارد', /body\.simple-mode \.sidebar\s*\{\s*display:\s*none !important/.test(shellCss) && /body\.simple-mode \.bottom-nav\s*\{\s*display:\s*none !important/.test(shellCss));
+    const convSrc = fs.readFileSync('public/js/conversation.js', 'utf8');
+    ok('پیش‌نمایش با شناسهٔ یکتا و ماژول واقعی مونت می‌شود', convSrc.includes("conv-preview-' + index") && convSrc.includes('mountPreview(') && convSrc.includes('conversation-preview.js'));
+    ok('دانلود مستقل از GitHub در کارت پیش‌نمایش هست', /data-act="download"/.test(convSrc.split('preview:')[1] || '') || (convSrc.match(/data-act="download"/g) || []).length >= 2);
+    ok('شنوندهٔ SSE برای رویداد گفت‌وگو ثبت می‌شود', convSrc.includes("addEventListener('ps-event'") && convSrc.includes("conversation-step"));
+    const { resolveGithubToken } = await import('../lib/github-delivery.js');
+    const ghToken = resolveGithubToken();
+    ok('احراز GitHub از env یا gh CLI حل می‌شود', typeof ghToken === 'string' && ghToken.length > 0, ghToken ? 'توکن موجود است (نمایش داده نمی‌شود)' : 'توکنی یافت نشد');
 
     const legacy = 'old-conv';
     store.createProject({ slug: legacy, name: 'قدیمی', type: 'wordpress' });
