@@ -43,7 +43,7 @@ async function main() {
     }
 
     const c1 = await call('/api/conversations', 'POST', { idea: 'یک افزونه وردپرس بساز که قیمت محصولات را با نرخ دستی دلار تغییر بدهد', testEngine: true });
-    ok('ایدهٔ شفاف بدون سؤال به نقشه میرسد', c1.status === 200 && c1.data.step === 'awaiting_plan' && (c1.data.messages || []).some((m) => m.type === 'plan'), JSON.stringify(c1.data).slice(0,300));
+    ok('ایدهٔ شفاف بدون سؤال به نقشه میرسد', c1.status === 200 && c1.data.step === 'awaiting_plan' && (c1.data.messages || []).some((m) => m.type === 'plan'), c1.data.step);
     const s1 = c1.data.slug;
     ok('پیش از تأیید نقشه کدی ساخته نشده', !fs.existsSync(path.join(process.cwd(), 'workspace', 'projects', s1, 'plugin.php')));
     const app = await call(`/api/conversations/${s1}/approve-plan`, 'POST', {});
@@ -118,6 +118,20 @@ async function main() {
     const { resolveGithubToken } = await import('../lib/github-delivery.js');
     const ghToken = resolveGithubToken();
     ok('احراز GitHub از env یا gh CLI حل می‌شود', typeof ghToken === 'string' && ghToken.length > 0, ghToken ? 'توکن موجود است (نمایش داده نمی‌شود)' : 'توکنی یافت نشد');
+    const kbCss = fs.readFileSync('public/css/shell.css', 'utf8');
+    ok('کادر ارسال هنگام کیبورد بالای صفحهکلید میماند', /body\.kb-open \.composer\s*\{\s*bottom:\s*calc\(var\(--kb/.test(kbCss) && fs.readFileSync('public/js/keyboard-safe.js', 'utf8').includes('visualViewport'));
+
+    // طبقهبندی نیت: پیام مشورتی نباید ساخت تازهای را آغاز کند، دستور تغییر باید.
+    const { classifyIntent } = await import('../lib/conversation/intent.js');
+    ok('سؤال بهعنوان پیام مشورتی شناخته میشود', classifyIntent('چطور میتونم از این افزونه استفاده کنم؟') === 'advisory');
+    ok('دستور اصلاح بهعنوان تغییر شناخته میشود', classifyIntent('دکمهٔ ثبت را پایین جدول بگذار') === 'change');
+    const adv = await call('/api/conversations', 'POST', { idea: 'افزونه وردپرس نمونه برای تست نیت', testEngine: true });
+    await call(`/api/conversations/${adv.data.slug}/approve-plan`, 'POST', {});
+    const before = await call(`/api/conversations/${adv.data.slug}`, 'GET');
+    const asked = await call(`/api/conversations/${adv.data.slug}/message`, 'POST', { text: 'چطور میتونم از این افزونه استفاده کنم؟' });
+    ok('پیام مشورتی ساخت تازهای را آغاز نمیکند', asked.status === 200 && asked.data.step === 'preview' && (asked.data.buildSteps || []).length === (before.data.buildSteps || []).length, asked.data.step);
+    const changed = await call(`/api/conversations/${adv.data.slug}/message`, 'POST', { text: 'دکمهٔ ثبت را پایین جدول بگذار' });
+    ok('دستور تغییر همچنان ساخت را آغاز میکند', changed.status === 200 && !!changed.data.changeRequest, changed.data.step);
 
     const legacy = 'old-conv';
     store.createProject({ slug: legacy, name: 'قدیمی', type: 'wordpress' });

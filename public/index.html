@@ -53,7 +53,17 @@
   </aside>
 
   <main class="main" id="main">
-<section class="page active" id="page-conversation">
+<section class="page" id="page-home">
+      <div class="page-head"><div><h1>خانه</h1><p>مرکز کنترل استودیو.</p></div></div>
+      <div id="home-content"></div>
+    </section>
+
+    <section class="page hidden" id="page-delivery">
+      <div class="page-head"><div><h1>تحویل و خروجی</h1><p>فایل‌های نهایی و مخزن‌های محصولات.</p></div></div>
+      <div id="delivery-content" class="grid"></div>
+    </section>
+
+    <section class="page active" id="page-conversation">
       <div class="page-head"><div><h1>گفتوگو</h1><p>ایدهات را بگو، استودیو بقیه کارها را انجام میدهد.</p></div><div class="row"><button class="btn btn-sm" id="conv-stop" disabled>توقف</button><button class="btn btn-sm" id="conv-resume" disabled>ادامه از همینجا</button></div></div>
       <div class="chat-log" id="conv-messages" style="max-height:58vh"></div>
       <form class="composer" id="conv-form" style="margin-top:12px"><textarea class="textarea" id="conv-input" rows="2" placeholder="ایدهات را با زبان ساده بنویس…" maxlength="20000"></textarea><p class="hint" id="conv-hint">ایدهات را با زبان ساده بنویس.</p><button type="submit" class="btn btn-primary" id="conv-send">ارسال</button></form>

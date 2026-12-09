@@ -28,9 +28,15 @@ convMod.initConversation();
 await convMod.newConversation('ایده نمونه');
 
 const doc = dom.window.document;
-ok('ناوبری سادم سه مقصد دارد', doc.querySelectorAll('#simple-nav button').length === 3);
+// رنگآمیزی صفحههای خانه و تحویل (اینجا boot اجرا نمیشود؛ مستقیم فراخوانی میکنیم).
+const hm = await import('../public/js/home.js');
+hm.renderHome();
+hm.renderDelivery();
+ok('ناوبری سادم پنج مقصد دارد', doc.querySelectorAll('#simple-nav button').length === 5);
 ok('ناوبری پیشرفته پنهان است', doc.querySelector('.bottom-nav').classList.contains('hidden'));
-ok('صفحهٔ گفتوگو فعال است', !doc.getElementById('page-conversation').classList.contains('hidden'));
+ok('صفحهٔ خانه فعال است', !doc.getElementById('page-home').classList.contains('hidden'));
+ok('صفحهٔ تحویل وجود دارد', !!doc.getElementById('page-delivery'));
+ok('تنها یک CTA اصلی در خانه', doc.querySelectorAll('#page-home .btn-primary').length === 1);
 ok('همهٔ کارتها رندر شدند', doc.getElementById('conv-messages').children.length >= 10);
 ok('یک دکمهٔ اصلی در صفحه است', doc.querySelectorAll('#page-conversation .btn-primary').length <= 1);
 const text = doc.getElementById('conv-messages').textContent;

@@ -39,9 +39,9 @@
   background: transparent; color: var(--text-2); font-size: var(--fs-body); text-align: right;
 }
 .nav-item:hover { background: var(--surface-2); color: var(--text); }
-.nav-item[aria-current="page"] { color: #DDD6FE; background: var(--brand-glow); border-color: rgba(124,92,252,.3); }
+.nav-item[aria-current="page"] { color: #C7D5FF; background: var(--brand-glow); border-color: rgba(90,123,232,.3); }
 .nav-item .icon { color: var(--text-3); }
-.nav-item[aria-current="page"] .icon { color: #C4B5FD; }
+.nav-item[aria-current="page"] .icon { color: #AFC3F5; }
 .nav-item .soon { margin-inline-start: auto; font-size: 10px; color: var(--text-muted); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 0 6px; }
 
 .main { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: var(--space-5) var(--space-4) calc(var(--bottom-h) + env(safe-area-inset-bottom) + var(--space-8)); width: 100%; }
@@ -62,7 +62,7 @@
   font-size: 10px; min-height: var(--bottom-h);
 }
 .bottom-nav button .icon { width: 20px; height: 20px; }
-.bottom-nav button[aria-current="page"] { color: #C4B5FD; }
+.bottom-nav button[aria-current="page"] { color: #AFC3F5; }
 .bottom-nav button[aria-current="page"] .icon { color: var(--brand-hover); }
 
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-5); }
@@ -103,4 +103,25 @@ body.simple-mode #simple-nav { display: block; }
 body.simple-mode .nav-toggle { display: none !important; }
 @media (min-width: 900px) {
   body.simple-mode .main { padding-bottom: var(--space-10); }
+}
+
+/* Mobile-first: فضای اصلی و safe-area */
+html, body { max-width: 100%; overflow-x: hidden; }
+.main { padding-inline: 12px; }
+.bottom-nav { grid-template-columns: repeat(5, 1fr); }
+.bottom-nav button { font-size: 9.5px; gap: 2px; padding: 0 2px; }
+.composer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+/* هنگام باز بودن کیبورد، ورودی و دکمهٔ ارسال بالای کیبورد میمانند. */
+body.kb-open .composer { bottom: calc(var(--kb, 0px) + 8px); }
+body.kb-open .chat-log { max-height: 26vh !important; }
+body.kb-open .bottom-nav { display: none !important; }
+.home-hero { background: var(--surface-1); border: 1px solid var(--border-soft); border-radius: var(--r-lg); padding: var(--space-5); margin-bottom: var(--space-4); }
+.home-hero h2 { margin: 0 0 6px; font-size: 20px; }
+.home-hero .btn-primary { width: 100%; margin-top: 12px; }
+.home-hero .btn { width: 100%; margin-top: 8px; }
+@media (max-width: 430px) {
+  .topbar { padding-inline: 10px; gap: 6px; }
+  .quick-run, .save-state { display: none !important; }
+  .page-head h1 { font-size: 20px; }
+  .card { padding: 14px; }
 }

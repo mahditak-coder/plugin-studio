@@ -3,7 +3,7 @@ import { icon } from './icons.js';
 
 export const S = {
   advanced: typeof localStorage !== 'undefined' && localStorage.getItem('ps_advanced') === '1',
-  page: (typeof localStorage !== 'undefined' && localStorage.getItem('ps_advanced') === '1') ? 'projects' : 'conversation',
+  page: (typeof localStorage !== 'undefined' && localStorage.getItem('ps_advanced') === '1') ? 'projects' : 'home',
   brand: null, projects: [], slug: null, project: null, files: [],
   chat: [], report: null, health: null, model: '', runtime: null, gh: null,
   preview: null, previewResult: null, busy: false, zip: null, viewport: 'mobile',
@@ -11,8 +11,10 @@ export const S = {
 };
 
 export const NAV_SIMPLE = [
-  { id: 'conversation', label: 'گفتوگو', icon: 'send', group: 'main' },
-  { id: 'projects', label: 'پروژهها', icon: 'grid', group: 'main' },
+  { id: 'home', label: 'خانه', icon: 'grid', group: 'main' },
+  { id: 'projects', label: 'پروژه‌ها', icon: 'folder', group: 'main' },
+  { id: 'conversation', label: 'ساخت', icon: 'send', group: 'main' },
+  { id: 'delivery', label: 'تحویل', icon: 'download', group: 'main' },
   { id: 'settings', label: 'تنظیمات', icon: 'settings', group: 'main' },
 ];
 

@@ -122,7 +122,7 @@ workspace/projects/<slug>/  studio.project.json, build-plan.json, jobs.json, act
 
 `GET /api/project-types`, `GET /api/project-types/:id`, `GET /api/project-types/suggest`, `GET /api/capabilities`, `GET /api/adapters`, `GET|PATCH /api/projects/:slug/manifest`, `POST /api/projects/:slug/plan`, `POST /api/projects/:slug/{generate,validate,test,preview,package,cancel}`, `GET /api/projects/:slug/jobs`, `GET /api/projects/:slug/jobs/:jobId`.
 
-last `npm test`: **436 Pass / 0 Fail** (شامل تست‌های فاز ۱ تا ۷: WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، ابزارهای توسعه، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart و تمام endpointهای قدیمی).
+آخرین `npm test`: **489 Pass / 0 Fail** (451 core + 29 conversation + 9 DOM). شامل تستهای فاز ۱ تا ۷ (WordPress، WooCommerce، مرورگر، VS Code، Obsidian، Figma، ابزارهای توسعه، لایهٔ AI، مهاجرت، همزمانی، مسیر ناامن، پایداری بعد از restart، تمام endpointهای قدیمی) و تستهای DOM حالت سادم موبایلفرست (ناوبری ۵ مقصده، خانه، تحویل، عدم واژه فنی، خطای console). جزئیات در `docs/manual-chat-ui-test.md`.
 
 ## فاز ۳ — خانوادهٔ WordPress و WooCommerce
 

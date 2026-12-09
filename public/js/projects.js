@@ -16,7 +16,7 @@ function projectState(p) {
   return ['پیشنویس', ''];
 }
 
-const FRIENDLY = { 'wordpress-basic': 'افزونهٔ وردپرس', 'woocommerce-extension': 'افزونهٔ ووکامرس', 'messaging-bot': 'ربات پیامرسان', 'browser-extension': 'افزونهٔ مرورگر', 'vscode-extension': 'ابزار VS Code', 'obsidian-plugin': 'افزونهٔ Obsidian', 'figma-plugin': 'افزونهٔ Figma', 'dev-tooling': 'ابزار خط فرمان' };
+export const FRIENDLY = { 'wordpress-basic': 'افزونهٔ وردپرس', 'woocommerce-extension': 'افزونهٔ ووکامرس', 'messaging-bot': 'ربات پیامرسان', 'browser-extension': 'افزونهٔ مرورگر', 'vscode-extension': 'ابزار VS Code', 'obsidian-plugin': 'افزونهٔ Obsidian', 'figma-plugin': 'افزونهٔ Figma', 'dev-tooling': 'ابزار خط فرمان' };
 const STEP_FA = { DRAFT: 'پیشنویس', PLANNING: 'در حال برنامهريزی', GENERATING: 'در حال ساخت', GENERATED: 'ساخته شد', VALIDATING: 'در حال بررسی', TESTING: 'در حال تست', PREVIEW_READY: 'پیشنمایش آماده', PACKAGING: 'آمادهسازی فایل', READY: 'آماده', PUBLISHED: 'تحویلشده', FAILED: ' نیازمند اصلاح', BLOCKED: 'منتظر رفع محدودیت' };
 export function render() {
   const sel = $('project-filter');
